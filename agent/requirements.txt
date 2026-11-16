@@ -1,0 +1,29 @@
+# ==============================================================================
+# DỰ ÁN: Intelligent DevOps Services using Linux Tools and Agentic AI
+# PHÂN CÔNG: THÀNH VIÊN 2 - AI Agent & MCP Server Specialist
+# MÔ TẢ: Danh sách các thư viện Python cần thiết cho MCP Server và AI Agent
+# ==============================================================================
+
+# Core MCP (Model Context Protocol) SDK
+mcp>=1.2.0
+
+# Giám sát tài nguyên phần cứng và tiến trình Linux
+psutil>=5.9.8
+
+# Quản lý cấu hình và data validation
+pydantic>=2.6.0
+python-dotenv>=1.0.1
+
+# HTTP client giao tiếp mạng và webhook cảnh báo
+requests>=2.31.0
+httpx>=0.27.0
+
+# Thư viện LLM Client (Hỗ trợ Google Gemini và OpenAI API)
+google-genai>=0.1.1
+google-generativeai>=0.8.0
+openai>=1.30.0
+
+# Công cụ kiểm thử tự động (CI/CD Unit Testing)
+pytest>=8.0.0
+pytest-asyncio>=0.23.0
+flake8>=7.0.0

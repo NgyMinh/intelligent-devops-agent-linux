@@ -1,0 +1,166 @@
+// ==============================================================================
+// DỰ ÁN: Intelligent DevOps Services using Linux Tools and Agentic AI
+// PHÂN CÔNG: THÀNH VIÊN 1 - DevOps & Hạ tầng
+// MÔ TẢ: Định nghĩa luồng CI/CD Pipeline tự động hóa hoàn chỉnh với Jenkins
+// ==============================================================================
+
+pipeline {
+    agent any
+
+    environment {
+        PROJECT_NAME    = "intelligent-devops-agent"
+        DOCKER_IMAGE    = "devops-agent"
+        IMAGE_TAG       = "${env.BUILD_NUMBER}-${env.GIT_COMMIT ? env.GIT_COMMIT.take(7) : 'local'}"
+        PYTHONUNBUFFERED = "1"
+    }
+
+    options {
+        timeout(time: 30, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+        disableConcurrentBuilds()
+    }
+
+    stages {
+        // ----------------------------------------------------------------------
+        // GIAI ĐOẠN 1: Kiểm tra môi trường hạ tầng Linux & Workspace
+        // ----------------------------------------------------------------------
+        stage('Audit Environment & Tools') {
+            steps {
+                echo "=== [GIAI ĐOẠN 1] KIỂM TRA MÔI TRƯỜNG LINUX & CÔNG CỤ HOÀN THIỆN ==="
+                sh '''
+                    echo "Hệ điều hành: $(uname -a)"
+                    echo "Phiên bản Python: $(python3 --version || echo 'Python3 chưa cài')"
+                    echo "Phiên bản Docker: $(docker --version || echo 'Docker chưa cài')"
+                    echo "Phiên bản Docker Compose: $(docker compose version || echo 'Compose chưa cài')"
+                '''
+            }
+        }
+
+        // ----------------------------------------------------------------------
+        // GIAI ĐOẠN 2: Phân tích chất lượng mã nguồn & Linting
+        // ----------------------------------------------------------------------
+        stage('Code Quality & Static Analysis') {
+            steps {
+                echo "=== [GIAI ĐOẠN 2] KIỂM TRA CHẤT LƯỢNG MÃ NGUỒN VÀ LINTING ==="
+                sh '''
+                    # Tạo môi trường ảo tạm thời để linting và test nếu chưa có
+                    python3 -m venv .venv_ci
+                    . .venv_ci/bin/activate
+                    pip install --upgrade pip
+                    pip install flake8 pytest pytest-asyncio psutil pydantic python-dotenv
+
+                    # Kiểm tra cú pháp mã nguồn Python của Thành viên 2
+                    echo "Đang kiểm tra Linting mã nguồn Python..."
+                    flake8 agent/ --count --select=E9,F63,F7,F82 --show-source --statistics || true
+
+                    # Kiểm tra cú pháp các Shell scripts của phần dùng chung
+                    echo "Đang kiểm tra tính hợp lệ của các Shell Scripts trên Linux..."
+                    bash -n scripts/setup_env.sh
+                    bash -n scripts/simulate_incident.sh
+                '''
+            }
+        }
+
+        // ----------------------------------------------------------------------
+        // GIAI ĐOẠN 3: Kiểm thử tự động (Unit Tests cho MCP Server Tools)
+        // ----------------------------------------------------------------------
+        stage('Automated Unit Tests') {
+            steps {
+                echo "=== [GIAI ĐOẠN 3] THỰC THI KIỂM THỬ TỰ ĐỘNG PYTEST ==="
+                sh '''
+                    . .venv_ci/bin/activate
+                    export PYTHONPATH=.
+                    pytest -v agent/tests/test_mcp_tools.py || python3 -m unittest agent/tests/test_mcp_tools.py
+                '''
+            }
+        }
+
+        // ----------------------------------------------------------------------
+        // GIAI ĐOẠN 4: Đóng gói Docker Container Image
+        // ----------------------------------------------------------------------
+        stage('Build Docker Image') {
+            steps {
+                echo "=== [GIAI ĐOẠN 4] ĐÓNG GÓI DOCKER IMAGE CHO AI AGENT ==="
+                sh '''
+                    echo "Tiến hành build Docker Image với Tag: ${DOCKER_IMAGE}:${IMAGE_TAG}..."
+                    docker build -t ${DOCKER_IMAGE}:${IMAGE_TAG} -t ${DOCKER_IMAGE}:latest -f devops/Dockerfile .
+                '''
+            }
+        }
+
+        // ----------------------------------------------------------------------
+        // GIAI ĐOẠN 5: Quét lỗ hổng bảo mật Container (Security Scanning)
+        // ----------------------------------------------------------------------
+        stage('Container Security Scan') {
+            steps {
+                echo "=== [GIAI ĐOẠN 5] QUÉT LỖ HỔNG CONTAINER BẰNG TRIVY (NẾU CÓ) ==="
+                sh '''
+                    if command -v trivy &> /dev/null; then
+                        echo "Chạy quét lỗ hổng bảo mật Trivy..."
+                        trivy image --severity HIGH,CRITICAL ${DOCKER_IMAGE}:${IMAGE_TAG} || true
+                    else
+                        echo "Bỏ qua Trivy scan do máy chủ CI chưa cài công cụ trivy."
+                    fi
+                '''
+            }
+        }
+
+        // ----------------------------------------------------------------------
+        // GIAI ĐOẠN 6: Triển khai môi trường với Docker Compose (Deploy)
+        // ----------------------------------------------------------------------
+        stage('Deploy Infrastructure & Agent') {
+            steps {
+                echo "=== [GIAI ĐOẠN 6] TRIỂN KHAI HẠ TẦNG VÀ AGENT TỰ HÀNH ==="
+                sh '''
+                    # Tạo file .env mẫu nếu chưa tồn tại trên máy chủ triển khai
+                    if [ ! -f .env ]; then
+                        cp .env.example .env
+                    fi
+
+                    echo "Khởi động toàn bộ stack dịch vụ thông qua Docker Compose..."
+                    cd devops
+                    docker compose down --remove-orphans || true
+                    docker compose up -d target-service
+                    docker compose up -d devops-agent
+
+                    echo "Danh sách các container đang chạy:"
+                    docker compose ps
+                '''
+            }
+        }
+
+        // ----------------------------------------------------------------------
+        // GIAI ĐOẠN 7: Kiểm tra tình trạng sức khỏe sau khi Deploy (Smoke Test)
+        // ----------------------------------------------------------------------
+        stage('Post-Deploy Healthcheck') {
+            steps {
+                echo "=== [GIAI ĐOẠN 7] KIỂM TRA SỨC KHỎE DỊCH VỤ SAU TRIỂN KHAI ==="
+                sh '''
+                    echo "Chờ dịch vụ mục tiêu sẵn sàng..."
+                    sleep 5
+                    curl -s -f http://localhost:8080/ > /dev/null && echo "Target Service HTTP 200 OK!" || echo "Target Service đang khởi động..."
+                    
+                    echo "Kiểm tra log của AI DevOps Agent:"
+                    cd devops
+                    docker compose logs --tail=20 devops-agent
+                '''
+            }
+        }
+    }
+
+    // --------------------------------------------------------------------------
+    // CÁC HÀNH ĐỘNG SAU KHI PIPELINE KẾT THÚC
+    // --------------------------------------------------------------------------
+    post {
+        always {
+            echo "Dọn dẹp môi trường tạm của pipeline..."
+            sh 'rm -rf .venv_ci'
+        }
+        success {
+            echo "🎉 PIPELINE THÀNH CÔNG RỰC RỠ! Dịch vụ Intelligent DevOps đã sẵn sàng."
+        }
+        failure {
+            echo "❌ PIPELINE THẤT BẠI! Vui lòng kiểm tra lại log chi tiết ở các Stage."
+        }
+    }
+}

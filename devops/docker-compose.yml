@@ -1,0 +1,86 @@
+# ==============================================================================
+# DỰ ÁN: Intelligent DevOps Services using Linux Tools and Agentic AI
+# PHÂN CÔNG: THÀNH VIÊN 1 - DevOps & Hạ tầng
+# MÔ TẢ: Orchestration dàn dựng môi trường Container cho Agent và Target Service
+# ==============================================================================
+
+version: '3.8'
+
+networks:
+  devops_net:
+    driver: bridge
+    name: devops_intelligent_network
+
+volumes:
+  agent_logs:
+    driver: local
+
+services:
+  # ----------------------------------------------------------------------------
+  # DỊCH VỤ 1: Intelligent DevOps Agent & MCP Server
+  # ----------------------------------------------------------------------------
+  devops-agent:
+    build:
+      context: ..
+      dockerfile: devops/Dockerfile
+    container_name: devops-intelligent-agent
+    restart: unless-stopped
+    networks:
+      - devops_net
+    env_file:
+      - ../.env
+    environment:
+      - APP_ENV=production
+      - LOG_LEVEL=INFO
+      - CHECK_INTERVAL_SECONDS=30
+      - AUTO_REMEDIATION=false
+    volumes:
+      # Mount Docker socket để Agent có thể theo dõi và tương tác với các container khác trên máy chủ
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - agent_logs:/app/logs
+    depends_on:
+      target-service:
+        condition: service_healthy
+    command: ["python3", "-m", "agent.agent_core"]
+
+  # ----------------------------------------------------------------------------
+  # DỊCH VỤ 2: Target Web Service (Dịch vụ mục tiêu để AI Agent giám sát & tự phục hồi)
+  # ----------------------------------------------------------------------------
+  target-service:
+    image: nginx:alpine
+    container_name: devops-target-web-service
+    restart: always
+    networks:
+      - devops_net
+    ports:
+      - "8080:80"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  # ----------------------------------------------------------------------------
+  # DỊCH VỤ 3 (TÙY CHỌN): Jenkins Server phục vụ thực thi CI/CD Pipeline
+  # Bật lên khi nhóm muốn chạy Jenkins độc lập bằng lệnh: docker compose --profile cicd up -d
+  # ----------------------------------------------------------------------------
+  jenkins:
+    profiles: ["cicd"]
+    image: jenkins/jenkins:lts-jdk17
+    container_name: devops-jenkins-server
+    restart: unless-stopped
+    privileged: true
+    user: root
+    networks:
+      - devops_net
+    ports:
+      - "8088:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_data:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  jenkins_data:
+    driver: local
