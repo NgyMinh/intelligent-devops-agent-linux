@@ -37,6 +37,7 @@ class LLMReasoningEngine:
     def __init__(self):
         self.provider = config.llm_provider.lower()
         self.api_key = config.gemini_api_key or config.openai_api_key
+        self._preferred_gemini_model: Optional[str] = None
         logger.info(f"Khởi tạo LLM Reasoning Engine với Provider: '{self.provider}'")
 
     def analyze_incident(self, anomaly_context: Dict[str, Any]) -> Dict[str, Any]:
@@ -53,18 +54,116 @@ class LLMReasoningEngine:
             "Trả về kết quả dưới định dạng JSON có cấu trúc."
         )
 
-        # 1. Thử gọi Google Gemini nếu có cấu hình
-        if self.provider == "gemini" and config.gemini_api_key:
+        # 1. Thử gọi Google Gemini nếu có cấu hình (hỗ trợ cả SDK lẫn REST API chuẩn không cần pip)
+        gemini_key = config.gemini_api_key.strip()
+        if self.provider == "gemini" and gemini_key and gemini_key != "your_gemini_api_key_here":
             try:
-                import google.generativeai as genai
-                genai.configure(api_key=config.gemini_api_key)
-                model = genai.GenerativeModel(model_name=config.model_name)
-                prompt = f"{system_prompt}\n\nDữ liệu sự cố:\n{json.dumps(anomaly_context, indent=2)}"
-                response = model.generate_content(prompt)
+                gemini_prompt = (
+                    f"{system_prompt}\n"
+                    "Hãy trả về DUY NHẤT một đối tượng JSON hợp lệ (không bọc markdown ```json) với cấu trúc:\n"
+                    '{"severity": "SEV-1 (Critical)", "root_cause_summary": "tóm tắt tiếng Việt ngắn gọn", '
+                    '"recommended_actions": [{"action": "restart_service", "target": "nginx", '
+                    '"command": "systemctl restart nginx", "remediation": "restart_service", "reason": "lý do tiếng Việt"}]}\n'
+                    "Chỉ dùng các giá trị remediation trong danh sách: restart_service, reload_service, clean_tmp_files, restart_docker_container.\n\n"
+                    f"Dữ liệu sự cố:\n{json.dumps(anomaly_context, indent=2, ensure_ascii=False)}"
+                )
+                raw_text = ""
+                try:
+                    import google.generativeai as genai
+                    genai.configure(api_key=gemini_key)
+                    model = genai.GenerativeModel(model_name=config.model_name)
+                    response = model.generate_content(gemini_prompt)
+                    raw_text = response.text or ""
+                except ImportError:
+                    import urllib.request
+                    base_candidates = [
+                        self._preferred_gemini_model,
+                        "gemini-3.6-flash",
+                        "gemini-3.5-flash-lite",
+                        config.model_name,
+                    ]
+                    candidate_models = list(dict.fromkeys([m for m in base_candidates if m]))
+                    payload = json.dumps({
+                        "contents": [{"parts": [{"text": gemini_prompt}]}],
+                        "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"},
+                    }).encode("utf-8")
+
+                    resp_json = None
+                    last_err = None
+                    for candidate in candidate_models:
+                        url = (
+                            f"https://generativelanguage.googleapis.com/v1beta/models/"
+                            f"{candidate}:generateContent"
+                        )
+                        req = urllib.request.Request(
+                            url,
+                            data=payload,
+                            headers={
+                                "Content-Type": "application/json",
+                                "x-goog-api-key": gemini_key,
+                            },
+                            method="POST",
+                        )
+                        try:
+                            try:
+                                with urllib.request.urlopen(req, timeout=15) as resp:
+                                    resp_json = json.loads(resp.read().decode("utf-8"))
+                            except Exception as url_err:
+                                import shutil, subprocess
+                                curl_bin = shutil.which("curl.exe") or shutil.which("curl")
+                                if not curl_bin:
+                                    raise url_err
+                                proc = subprocess.run(
+                                    [
+                                        curl_bin, "-sS", "-X", "POST", url,
+                                        "-H", "Content-Type: application/json",
+                                        "-H", f"x-goog-api-key: {gemini_key}",
+                                        "--data-binary", "@-",
+                                    ],
+                                    input=payload.decode("utf-8"),
+                                    capture_output=True,
+                                    text=True,
+                                    encoding="utf-8",
+                                    errors="replace",
+                                    timeout=15,
+                                )
+                                if proc.returncode != 0 or not proc.stdout.strip():
+                                    raise RuntimeError(proc.stderr or str(url_err))
+                                resp_json = json.loads(proc.stdout)
+
+                            if "error" in resp_json:
+                                raise RuntimeError(resp_json["error"].get("message", str(resp_json["error"])))
+                            self._preferred_gemini_model = candidate
+                            break
+                        except Exception as model_err:
+                            last_err = model_err
+                            resp_json = None
+                            continue
+
+                    if resp_json is None:
+                        raise last_err or RuntimeError("Không thể kết nối tới các model Gemini.")
+
+                    raw_text = (
+                        resp_json.get("candidates", [{}])[0]
+                        .get("content", {})
+                        .get("parts", [{}])[0]
+                        .get("text", "")
+                    )
+
+                cleaned_text = raw_text.strip()
+                if cleaned_text.startswith("```"):
+                    cleaned_text = cleaned_text.strip("`")
+                    if cleaned_text.startswith("json"):
+                        cleaned_text = cleaned_text[4:].strip()
+                parsed = json.loads(cleaned_text)
+                if isinstance(parsed, dict) and "recommended_actions" in parsed:
+                    parsed["engine"] = "google-gemini"
+                    parsed["timestamp"] = datetime.now().isoformat()
+                    return parsed
                 return {
                     "engine": "google-gemini",
-                    "analysis": response.text,
-                    "timestamp": datetime.now().isoformat()
+                    "analysis": raw_text,
+                    "timestamp": datetime.now().isoformat(),
                 }
             except Exception as e:
                 logger.warning(f"Lỗi khi gọi Gemini API ({e}), chuyển sang Fallback Rule Engine.")

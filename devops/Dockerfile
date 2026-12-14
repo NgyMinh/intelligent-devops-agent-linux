@@ -18,7 +18,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     DEBIAN_FRONTEND=noninteractive \
     TZ=Asia/Ho_Chi_Minh
 
-# Cài đặt các công cụ Linux DevOps thiết yếu để phục vụ giám sát và kiểm tra hệ thống
+# Cài đặt các công cụ Linux DevOps thiết yếu và Docker CLI để tương tác hạ tầng thật
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     wget \
@@ -28,6 +28,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     iproute2 \
     dnsutils \
     ca-certificates \
+    docker.io \
     && rm -rf /var/lib/apt/lists/*
 
 # Thiết lập thư mục làm việc chính
@@ -52,9 +53,12 @@ RUN useradd -m -u 1001 devopsagent && \
 # Chuyển sang người dùng devopsagent (hoặc giữ root nếu cần đặc quyền can thiệp hệ thống sâu)
 USER devopsagent
 
-# Thiết lập Healthcheck kiểm tra tiến trình agent còn hoạt động
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD python3 -c "import psutil; exit(0 if psutil.cpu_percent() >= 0 else 1)"
+# Mở cổng Web Dashboard của AI Agent
+EXPOSE 8000
 
-# Lệnh khởi chạy mặc định: Chạy AI Agent ở chế độ tự hành một lần (hoặc vòng lặp)
-CMD ["python3", "-m", "agent.agent_core", "--once"]
+# Thiết lập Healthcheck kiểm tra Web API & tiến trình agent còn hoạt động
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD curl -fsS http://localhost:8000/health || exit 1
+
+# Lệnh khởi chạy mặc định: Chạy FastAPI Web Dashboard & AI Agent tự hành
+CMD ["python3", "-m", "agent.web_api"]

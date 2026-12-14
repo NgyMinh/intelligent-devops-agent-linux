@@ -15,6 +15,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from agent.mcp_server import LinuxDevOpsToolkit
 from agent.agent_core import LLMReasoningEngine, IntelligentDevOpsAgent
+from agent.web_api import DashboardState
 
 
 class TestLinuxDevOpsToolkit(unittest.TestCase):
@@ -60,6 +61,17 @@ class TestLinuxDevOpsToolkit(unittest.TestCase):
         }
         result = engine.analyze_incident(fake_anomaly)
         self.assertTrue("recommended_actions" in result or "analysis" in result)
+
+    def test_dashboard_state_chaos_and_restore(self):
+        """Kiểm tra luồng giả lập sự cố và khôi phục trên Web Dashboard"""
+        ds = DashboardState()
+        chaos_res = ds.trigger_chaos("cpu_spike")
+        self.assertEqual(chaos_res["status"], "ok")
+        self.assertGreaterEqual(chaos_res["report"]["detected_issues_count"], 1)
+
+        restore_res = ds.trigger_chaos("restore")
+        self.assertEqual(restore_res["status"], "ok")
+        self.assertFalse(ds.chaos_flags["cpu_spike"])
 
 
 if __name__ == "__main__":

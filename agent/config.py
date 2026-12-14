@@ -15,12 +15,21 @@ try:
 except ImportError:
     HAS_PYDANTIC = False
 
+BASE_DIR = Path(__file__).resolve().parent.parent
+ENV_FILE = BASE_DIR / ".env"
+
 try:
     from dotenv import load_dotenv
-    BASE_DIR = Path(__file__).resolve().parent.parent
-    load_dotenv(BASE_DIR / ".env")
+    load_dotenv(ENV_FILE)
 except ImportError:
-    pass
+    # Fallback nạp file .env bằng thư viện chuẩn Python nếu chưa cài python-dotenv
+    if ENV_FILE.exists():
+        for raw_line in ENV_FILE.read_text(encoding="utf-8", errors="ignore").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 
 if HAS_PYDANTIC:
     class SystemThresholds(BaseModel):
@@ -42,7 +51,7 @@ if HAS_PYDANTIC:
         llm_provider: str = os.getenv("LLM_PROVIDER", "mock")
         gemini_api_key: str = os.getenv("GEMINI_API_KEY", "")
         openai_api_key: str = os.getenv("OPENAI_API_KEY", "")
-        model_name: str = os.getenv("MODEL_NAME", "gemini-2.0-flash")
+        model_name: str = os.getenv("MODEL_NAME", "gemini-3.8-flash")
         
         # Monitoring Loop Settings
         check_interval_seconds: int = int(os.getenv("CHECK_INTERVAL_SECONDS", "30"))
@@ -78,7 +87,7 @@ else:
         llm_provider: str = os.getenv("LLM_PROVIDER", "mock")
         gemini_api_key: str = os.getenv("GEMINI_API_KEY", "")
         openai_api_key: str = os.getenv("OPENAI_API_KEY", "")
-        model_name: str = os.getenv("MODEL_NAME", "gemini-2.0-flash")
+        model_name: str = os.getenv("MODEL_NAME", "gemini-3.8-flash")
         check_interval_seconds: int = int(os.getenv("CHECK_INTERVAL_SECONDS", "30"))
         auto_remediation_enabled: bool = os.getenv("AUTO_REMEDIATION", "false").lower() == "true"
         thresholds: SystemThresholds = field(default_factory=SystemThresholds)

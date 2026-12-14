@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Project Proposal: Intelligent DevOps Services using Linux Tools and Agentic AI</title>
+
+    <!-- Reveal.js CSS from CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/black.min.css" id="theme">
+
+    <!-- Print PDF styles for Canva export -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/css/print/pdf.min.css"
+        type="text/css" media="print">
+
+    <style>
+        :root {
+            --bg-color: #0F172A;
+            --card-bg: #1E293B;
+            --border-color: #334155;
+            --title-color: #38BDF8;
+            --text-color: #E2E8F0;
+            --muted-color: #94A3B8;
+            --success-color: #34D399;
+            --warning-color: #FBBF24;
+            --danger-color: #F87171;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Times New Roman', Times, serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .reveal {
+            font-family: 'Times New Roman', Times, serif;
+            color: var(--text-color);
+        }
+
+        /* 1920x1080 Slide Layout with Flexbox */
+        .reveal .slides section {
+            width: 1920px !important;
+            height: 1080px !important;
+            padding: 60px 80px !important;
+            background-color: var(--bg-color) !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            align-items: stretch !important;
+            box-sizing: border-box !important;
+            text-align: left;
+        }
+
+        /* Single Centered Main Title for each slide */
+        .main-title {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 44px;
+            font-weight: bold;
+            color: var(--title-color);
+            text-align: center;
+            margin-top: 0 !important;
+            margin-bottom: 30px !important;
+            padding: 0;
+            line-height: 1.3;
+            width: 100%;
+        }
+
+        .main-title.white {
+            color: #FFFFFF;
+        }
+
+        /* Slide Body vertically centered */
+        .slide-body {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .two-column-layout {
+            display: flex;
+            gap: 50px;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        .column-half {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .three-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 36px;
+            width: 100%;
+            align-items: stretch;
+        }
+
+        .four-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 32px;
+            width: 100%;
+            align-items: stretch;
+        }
+
+        /* Standardized Point Item */
+        .point-item {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 28px;
+            line-height: 1.6;
+            color: var(--text-color);
+            margin-bottom: 24px;
+        }
+
+        .point-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .point-item span.highlight {
+            color: #38BDF8;
+            font-weight: bold;
+        }
+
+        .point-item span.success {
+            color: var(--success-color);
+            font-weight: bold;
+        }
+
+        .point-item span.danger {
+            color: var(--danger-color);
+            font-weight: bold;
+        }
+
+        /* Information Card */
+        .info-card {
+            background-color: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 36px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .card-heading {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 32px;
+            font-weight: bold;
+            color: #FFFFFF;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 14px;
+        }
+
+        /* Monospace Simulation Box */
+        .sim-box {
+            background-color: #050B14;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: 24px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 22px;
+            line-height: 1.5;
+            color: #E2E8F0;
+        }
+
+        /* Floating Export PDF Button */
+        #export-pdf-btn,
+        .export-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 9999;
+            background-color: #0284C7;
+            color: #FFFFFF;
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 20px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        #export-pdf-btn:hover,
+        .export-btn:hover {
+            background-color: #0369A1;
+        }
+
+        /* ============================================================ */
+        /* CẤU HÌNH IN PDF CHUẨN 16:9 (1920x1080) & GHI ĐÈ REVEAL.JS   */
+        /* ============================================================ */
+        @page {
+            size: 1920px 1080px;
+            margin: 0;
+        }
+
+        /* Ghi đè toàn diện khi ở chế độ xem trước print-pdf */
+        html.print-pdf,
+        body.print-pdf,
+        .reveal.print-pdf {
+            width: 1920px !important;
+            height: 1080px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background-color: #0F172A !important;
+            background: #0F172A !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+            color-adjust: exact !important;
+        }
+
+        .reveal.print-pdf .slides {
+            width: 1920px !important;
+            height: 1080px !important;
+            left: 0 !important;
+            top: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            transform: none !important;
+            position: absolute !important;
+        }
+
+        .reveal.print-pdf .slides .pdf-page {
+            width: 1920px !important;
+            height: 1080px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background-color: #0F172A !important;
+            background: #0F172A !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: center !important;
+            align-items: center !important;
+            page-break-after: always !important;
+            break-after: page !important;
+            position: relative !important;
+            left: 0 !important;
+            top: 0 !important;
+            transform: none !important;
+            box-sizing: border-box !important;
+        }
+
+        .reveal.print-pdf .slides .pdf-page section {
+            width: 100% !important;
+            height: 100% !important;
+            max-width: 1920px !important;
+            max-height: 1080px !important;
+            padding: 60px 80px !important;
+            box-sizing: border-box !important;
+            background-color: #0F172A !important;
+            background: #0F172A !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            align-items: stretch !important;
+            position: relative !important;
+            left: 0 !important;
+            top: 0 !important;
+            transform: none !important;
+        }
+
+        .reveal.print-pdf .slides .pdf-page section[style*="center"] {
+            justify-content: center !important;
+            align-items: center !important;
+            text-align: center !important;
+        }
+
+        .reveal.print-pdf h1,
+        .reveal.print-pdf h2,
+        .reveal.print-pdf h3,
+        .reveal.print-pdf .main-title {
+            color: #38BDF8 !important;
+        }
+
+        .reveal.print-pdf h1.white,
+        .reveal.print-pdf .main-title.white {
+            color: #FFFFFF !important;
+        }
+
+        .reveal.print-pdf .point-item,
+        .reveal.print-pdf p,
+        .reveal.print-pdf span,
+        .reveal.print-pdf div {
+            color: #F8FAFC !important;
+        }
+
+        .reveal.print-pdf .point-item span.highlight {
+            color: #38BDF8 !important;
+        }
+
+        .reveal.print-pdf .point-item span.success {
+            color: #34D399 !important;
+        }
+
+        .reveal.print-pdf .point-item span.danger {
+            color: #F87171 !important;
+        }
+
+        .reveal.print-pdf .info-card {
+            background-color: #1E293B !important;
+            border-color: #334155 !important;
+        }
+
+        .reveal.print-pdf .card-heading {
+            color: #FFFFFF !important;
+        }
+
+        .reveal.print-pdf .sim-box {
+            background-color: #050B14 !important;
+            border-color: #334155 !important;
+        }
+
+        /* Ghi đè triệt để khi nhấn Print (Ctrl + P) */
+        @media print {
+            @page {
+                size: 1920px 1080px;
+                margin: 0;
+            }
+
+            html, body {
+                width: 1920px !important;
+                height: 1080px !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background-color: #0F172A !important;
+                background: #0F172A !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }
+
+            .export-btn,
+            #export-pdf-btn,
+            .slide-number,
+            .reveal .slide-number,
+            .reveal .controls,
+            .reveal .progress,
+            .reveal .playback {
+                display: none !important;
+            }
+
+            .reveal,
+            .reveal .slides,
+            .reveal.print-pdf,
+            .reveal.print-pdf .slides {
+                width: 1920px !important;
+                height: 1080px !important;
+                background-color: #0F172A !important;
+                background: #0F172A !important;
+                transform: none !important;
+                left: 0 !important;
+                top: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .reveal .slides .pdf-page,
+            .reveal.print-pdf .slides .pdf-page {
+                width: 1920px !important;
+                height: 1080px !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background-color: #0F172A !important;
+                background: #0F172A !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: center !important;
+                align-items: center !important;
+                page-break-after: always !important;
+                break-after: page !important;
+                transform: none !important;
+                position: relative !important;
+                left: 0 !important;
+                top: 0 !important;
+            }
+
+            .reveal .slides section,
+            .reveal .slides .pdf-page section,
+            .reveal.print-pdf .slides .pdf-page section {
+                width: 100% !important;
+                height: 100% !important;
+                max-width: 1920px !important;
+                max-height: 1080px !important;
+                padding: 60px 80px !important;
+                box-sizing: border-box !important;
+                background-color: #0F172A !important;
+                background: #0F172A !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
+                align-items: stretch !important;
+                transform: none !important;
+                page-break-after: always !important;
+                break-after: page !important;
+                position: relative !important;
+                left: 0 !important;
+                top: 0 !important;
+            }
+
+            .reveal .slides section[style*="center"],
+            .reveal.print-pdf .slides .pdf-page section[style*="center"] {
+                justify-content: center !important;
+                align-items: center !important;
+                text-align: center !important;
+            }
+
+            .reveal .slides .pdf-page:last-child,
+            .reveal.print-pdf .slides .pdf-page:last-child,
+            .reveal .slides section:last-child {
+                page-break-after: avoid !important;
+                break-after: avoid !important;
+            }
+
+            /* Cấm trình duyệt tự đổi màu chữ sang đen */
+            h1, h2, h3, .main-title {
+                color: #38BDF8 !important;
+            }
+
+            h1.white, .main-title.white {
+                color: #FFFFFF !important;
+            }
+
+            .point-item, p, span, div, text {
+                color: #F8FAFC !important;
+            }
+
+            .point-item span.highlight {
+                color: #38BDF8 !important;
+            }
+
+            .point-item span.success {
+                color: #34D399 !important;
+            }
+
+            .point-item span.danger {
+                color: #F87171 !important;
+            }
+
+            .card-heading {
+                color: #FFFFFF !important;
+            }
+
+            .info-card {
+                background-color: #1E293B !important;
+                border-color: #334155 !important;
+            }
+
+            .sim-box {
+                background-color: #050B14 !important;
+                border-color: #334155 !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Fast Export PDF Button -->
+    <button id="export-pdf-btn" class="export-btn" onclick="exportToCanvaPdf()">Export 16:9 PDF for Canva</button>
+
+    <div class="reveal">
+        <div class="slides">
+
+            <!-- ============================================================ -->
+            <!-- SLIDE 1: TITLE SLIDE (PROJECT PROPOSAL) -->
+            <!-- ============================================================ -->
+            <section style="justify-content: center !important; align-items: center !important; text-align: center;">
+                <div class="slide-body" style="flex-direction: column; text-align: center;">
+                    <div style="font-size: 32px; color: #94A3B8; margin-bottom: 24px; letter-spacing: 1px;">
+                        Course: Linux and Open Source Software
+                    </div>
+
+                    <h1 class="main-title white" style="font-size: 58px; line-height: 1.3; margin-bottom: 30px;">
+                        Configure and Deploy Intelligent DevOps Services<br>
+                        using Linux Tools and Agentic AI
+                    </h1>
+
+                    <div style="font-size: 30px; color: #38BDF8; font-weight: bold; margin-bottom: 50px;">
+                        Project Proposal Presentation
+                    </div>
+
+                    <div style="border-top: 1px solid var(--border-color); width: 600px; margin: 0 auto 36px auto;">
+                    </div>
+
+                    <div style="font-size: 30px; color: #FFFFFF; font-weight: bold; margin-bottom: 12px;">
+                        Project Team Members
+                    </div>
+                    <div style="font-size: 28px; color: #CBD5E1;">
+                        Hoàng Nguyễn Bảo Huy &nbsp;•&nbsp; Nguyễn Hữu Minh
+                    </div>
+                    <div style="font-size: 24px; color: #64748B; margin-top: 8px;">
+                        (Hoang Nguyen Bao Huy &nbsp;•&nbsp; Nguyen Huu Minh)
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- SLIDE 2: THE REALITY OF MODERN IT OPERATIONS -->
+            <!-- ============================================================ -->
+            <section>
+                <div class="main-title">The Reality of Modern IT Operations</div>
+
+                <div class="slide-body">
+                    <div class="two-column-layout">
+                        <!-- Left: Concise Points -->
+                        <div class="column-half">
+                            <div class="point-item">
+                                ▸ Modern organizations depend entirely on <span class="highlight">24/7 Linux server
+                                    availability</span>.
+                            </div>
+                            <div class="point-item">
+                                ▸ Microservices and containers dramatically increase operational complexity.
+                            </div>
+                            <div class="point-item">
+                                ▸ System infrastructure scale expands far faster than human team capacity.
+                            </div>
+                            <div class="point-item">
+                                ▸ Even minor outages result in severe financial and reputation loss.
+                            </div>
+                        </div>
+
+                        <!-- Right: Visual SVG Graphic with safe label margins -->
+                        <div class="column-half" style="align-items: center;">
+                            <svg width="720" height="420" viewBox="0 0 720 420" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <!-- Background Card -->
+                                <rect x="10" y="10" width="700" height="400" rx="12" fill="#1E293B" stroke="#334155"
+                                    stroke-width="2" />
+
+                                <!-- Server 1 -->
+                                <rect x="40" y="50" width="640" height="80" rx="8" fill="#0F172A" stroke="#38BDF8"
+                                    stroke-width="2" />
+                                <circle cx="75" cy="90" r="12" fill="#34D399" />
+                                <text x="105" y="97" fill="#FFFFFF" font-family="'Times New Roman', Times, serif"
+                                    font-size="22" font-weight="bold">Production Web Cluster (Ubuntu 22.04)</text>
+                                <text x="655" y="97" fill="#34D399" font-family="'Times New Roman', Times, serif"
+                                    font-size="22" font-weight="bold" text-anchor="end">Online</text>
+
+                                <!-- Server 2 -->
+                                <rect x="40" y="160" width="640" height="80" rx="8" fill="#0F172A" stroke="#38BDF8"
+                                    stroke-width="2" />
+                                <circle cx="75" cy="200" r="12" fill="#34D399" />
+                                <text x="105" y="207" fill="#FFFFFF" font-family="'Times New Roman', Times, serif"
+                                    font-size="22" font-weight="bold">App & Database Services (Docker)</text>
+                                <text x="655" y="207" fill="#34D399" font-family="'Times New Roman', Times, serif"
+                                    font-size="22" font-weight="bold" text-anchor="end">Online</text>
+
+                                <!-- Server 3 -->
+                                <rect x="40" y="270" width="640" height="80" rx="8" fill="#0F172A" stroke="#FBBF24"
+                                    stroke-width="2" />
+                                <circle cx="75" cy="310" r="12" fill="#FBBF24" />
+                                <text x="105" y="317" fill="#FFFFFF" font-family="'Times New Roman', Times, serif"
+                                    font-size="22" font-weight="bold">Continuous Delivery Engine (Jenkins)</text>
+                                <text x="655" y="317" fill="#FBBF24" font-family="'Times New Roman', Times, serif"
+                                    font-size="22" font-weight="bold" text-anchor="end">Running</text>
+
+                                <text x="40" y="385" fill="#94A3B8" font-family="'Times New Roman', Times, serif"
+                                    font-size="22">Demands: Non-stop operations without human downtime</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- SLIDE 3: KEY PAIN POINTS IN TRADITIONAL DEVOPS -->
+            <!-- ============================================================ -->
+            <section>
+                <div class="main-title">Key Pain Points in Traditional DevOps</div>
+
+                <div class="slide-body">
+                    <div class="three-cards-grid">
+                        <!-- Pain Point 1 -->
+                        <div class="info-card">
+                            <div class="card-heading" style="color: var(--danger-color);">1. Alert Fatigue</div>
+                            <div class="point-item">
+                                ▸ Monitoring dashboards generate hundreds of raw alarms daily.
+                            </div>
+                            <div class="point-item">
+                                ▸ High volume of false positives causes engineers to ignore alerts.
+                            </div>
+                            <div class="point-item">
+                                ▸ Critical incidents get buried under routine notification noise.
+                            </div>
+                        </div>
+
+                        <!-- Pain Point 2 -->
+                        <div class="info-card">
+                            <div class="card-heading" style="color: var(--warning-color);">2. Slow Manual Triage</div>
+                            <div class="point-item">
+                                ▸ Engineers spend 30 to 60 minutes locating logs across machines.
+                            </div>
+                            <div class="point-item">
+                                ▸ High Mean Time To Recovery (MTTR) damages user satisfaction.
+                            </div>
+                            <div class="point-item">
+                                ▸ Repetitive manual root cause analysis drains skilled team effort.
+                            </div>
+                        </div>
+
+                        <!-- Pain Point 3 -->
+                        <div class="info-card">
+                            <div class="card-heading" style="color: var(--danger-color);">3. Midnight On-Call Stress
+                            </div>
+                            <div class="point-item">
+                                ▸ Human engineers must wake up for late night server emergencies.
+                            </div>
+                            <div class="point-item">
+                                ▸ Sleep deprivation increases chances of mistaken terminal commands.
+                            </div>
+                            <div class="point-item">
+                                ▸ Heavy dependency on individual senior engineer availability.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- SLIDE 4: THE AUTOMATION GAP: DETECTION VS RESOLUTION -->
+            <!-- ============================================================ -->
+            <section>
+                <div class="main-title">The Automation Gap: Detection vs Resolution</div>
+
+                <div class="slide-body">
+                    <div class="two-column-layout">
+                        <!-- Left: Explanation -->
+                        <div class="column-half">
+                            <div class="point-item">
+                                ▸ Current monitoring tools <span class="danger">only detect and scream</span>.
+                            </div>
+                            <div class="point-item">
+                                ▸ CI/CD automates deployment, not operational self-recovery.
+                            </div>
+                            <div class="point-item">
+                                ▸ Traditional scripts lack cognitive reasoning when unexpected errors occur.
+                            </div>
+                            <div class="point-item">
+                                ▸ The system still waits for human hands to open the terminal.
+                            </div>
+                        </div>
+
+                        <!-- Right: Visual Gap Diagram with complete text fitting -->
+                        <div class="column-half" style="align-items: center;">
+                            <svg width="720" height="420" viewBox="0 0 720 420" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <rect x="10" y="10" width="700" height="400" rx="12" fill="#1E293B" stroke="#334155"
+                                    stroke-width="2" />
+
+                                <!-- Box 1: Detection -->
+                                <rect x="40" y="60" width="260" height="130" rx="8" fill="#0F172A" stroke="#38BDF8"
+                                    stroke-width="2" />
+                                <text x="65" y="110" fill="#38BDF8" font-family="'Times New Roman', Times, serif"
+                                    font-size="24" font-weight="bold">What Tools Do Now</text>
+                                <text x="65" y="145" fill="#E2E8F0" font-family="'Times New Roman', Times, serif"
+                                    font-size="22">Record metrics & fire alarms</text>
+
+                                <!-- Arrow -->
+                                <path d="M 320 125 L 380 125" stroke="#F87171" stroke-width="4"
+                                    stroke-dasharray="6 6" />
+                                <text x="330" y="110" fill="#F87171" font-family="'Times New Roman', Times, serif"
+                                    font-size="22">GAP</text>
+
+                                <!-- Box 2: Missing Reasoning -->
+                                <rect x="400" y="60" width="280" height="130" rx="8" fill="#0F172A" stroke="#F87171"
+                                    stroke-width="2" />
+                                <text x="425" y="110" fill="#F87171" font-family="'Times New Roman', Times, serif"
+                                    font-size="24" font-weight="bold">The Missing Link</text>
+                                <text x="425" y="145" fill="#E2E8F0" font-family="'Times New Roman', Times, serif"
+                                    font-size="22">Autonomous Reasoning</text>
+
+                                <!-- Bottom: The Resolution Need (Wider box and 2 clear lines) -->
+                                <rect x="40" y="230" width="640" height="145" rx="8" fill="#0F172A" stroke="#34D399"
+                                    stroke-width="2" />
+                                <text x="70" y="275" fill="#34D399" font-family="'Times New Roman', Times, serif"
+                                    font-size="24" font-weight="bold">What Modern DevOps Really Needs</text>
+                                <text x="70" y="315" fill="#E2E8F0" font-family="'Times New Roman', Times, serif"
+                                    font-size="21">An AI Agent that diagnoses root causes</text>
+                                <text x="70" y="348" fill="#E2E8F0" font-family="'Times New Roman', Times, serif"
+                                    font-size="21">and safely self-heals system errors in real time.</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- SLIDE 5: WHY THIS PROJECT? THE INTELLIGENT SOLUTION -->
+            <!-- ============================================================ -->
+            <section>
+                <div class="main-title">Why This Project? The Intelligent Solution</div>
+
+                <div class="slide-body">
+                    <div class="three-cards-grid">
+                        <!-- Pillar 1 -->
+                        <div class="info-card">
+                            <div class="card-heading" style="color: var(--title-color);">Linux Power</div>
+                            <div class="point-item">
+                                ▸ Battle-tested Linux kernel inspection tools (/proc, psutil).
+                            </div>
+                            <div class="point-item">
+                                ▸ Native operating system commands provide ground-truth data.
+                            </div>
+                            <div class="point-item">
+                                ▸ Unmatched stability and open-source flexibility.
+                            </div>
+                        </div>
+
+                        <!-- Pillar 2 -->
+                        <div class="info-card">
+                            <div class="card-heading" style="color: #A855F7;">Open Protocol (MCP)</div>
+                            <div class="point-item">
+                                ▸ Model Context Protocol standardizes AI and tool communication.
+                            </div>
+                            <div class="point-item">
+                                ▸ Eliminates fragile, unstructured shell scripts.
+                            </div>
+                            <div class="point-item">
+                                ▸ Built-in security whitelisting protects critical host operations.
+                            </div>
+                        </div>
+
+                        <!-- Pillar 3 -->
+                        <div class="info-card">
+                            <div class="card-heading" style="color: var(--success-color);">Agentic AI Reasoning</div>
+                            <div class="point-item">
+                                ▸ Autonomous ReAct loop continuously observes and acts.
+                            </div>
+                            <div class="point-item">
+                                ▸ Large Language Models deduce exact incident root cause.
+                            </div>
+                            <div class="point-item">
+                                ▸ Executes safe self-healing without waiting for humans.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- SLIDE 6: CORE PROJECT OBJECTIVES -->
+            <!-- ============================================================ -->
+            <section>
+                <div class="main-title">Core Project Objectives</div>
+
+                <div class="slide-body">
+                    <div class="three-cards-grid">
+                        <!-- Objective 1 -->
+                        <div class="info-card" style="border-top: 6px solid #38BDF8;">
+                            <div class="card-heading">1. Infrastructure Automation</div>
+                            <div class="point-item">
+                                ▸ Standardize deployment using Ubuntu Linux and Docker containers.
+                            </div>
+                            <div class="point-item">
+                                ▸ Build reliable multi-stage Jenkins CI/CD pipeline automation.
+                            </div>
+                            <div class="point-item">
+                                ▸ One-click environment provisioning across fresh servers.
+                            </div>
+                        </div>
+
+                        <!-- Objective 2 -->
+                        <div class="info-card" style="border-top: 6px solid #A855F7;">
+                            <div class="card-heading">2. Intelligent MCP Integration</div>
+                            <div class="point-item">
+                                ▸ Implement custom Model Context Protocol server on Linux.
+                            </div>
+                            <div class="point-item">
+                                ▸ Expose native system inspection tools as structured AI capabilities.
+                            </div>
+                            <div class="point-item">
+                                ▸ Enforce strict security command whitelisting.
+                            </div>
+                        </div>
+
+                        <!-- Objective 3 -->
+                        <div class="info-card" style="border-top: 6px solid #34D399;">
+                            <div class="card-heading">3. Autonomous Self-Healing</div>
+                            <div class="point-item">
+                                ▸ Enable 24/7 AI-driven anomaly and failure detection.
+                            </div>
+                            <div class="point-item">
+                                ▸ Perform instant automated root cause diagnosis.
+                            </div>
+                            <div class="point-item">
+                                ▸ Recover failed services within seconds without human delay.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- SLIDE 7: HIGH-LEVEL SOLUTION ARCHITECTURE -->
+            <!-- ============================================================ -->
+            <section>
+                <div class="main-title">High-Level Solution Architecture</div>
+
+                <div class="slide-body">
+                    <!-- Clean SVG Architecture Diagram with wide spacing for JSON-RPC and elevated loop text -->
+                    <svg width="1560" height="580" viewBox="0 0 1560 580" fill="none"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <!-- Card 1: Linux Server Infrastructure -->
+                        <rect x="30" y="50" width="390" height="430" rx="14" fill="#1E293B" stroke="#38BDF8"
+                            stroke-width="2" />
+                        <text x="55" y="105" fill="#38BDF8" font-family="'Times New Roman', Times, serif" font-size="28"
+                            font-weight="bold">1. Linux Host Infrastructure</text>
+                        <text x="55" y="145" fill="#94A3B8" font-family="'Times New Roman', Times, serif"
+                            font-size="22">Ubuntu 22.04 LTS Kernel</text>
+
+                        <rect x="55" y="180" width="340" height="70" rx="8" fill="#0F172A" stroke="#334155" />
+                        <text x="75" y="222" fill="#FFFFFF" font-family="'Times New Roman', Times, serif"
+                            font-size="22">Kernel Metrics (/proc/meminfo)</text>
+
+                        <rect x="55" y="270" width="340" height="70" rx="8" fill="#0F172A" stroke="#334155" />
+                        <text x="75" y="312" fill="#FFFFFF" font-family="'Times New Roman', Times, serif"
+                            font-size="22">System Logs (journalctl)</text>
+
+                        <rect x="55" y="360" width="340" height="70" rx="8" fill="#0F172A" stroke="#F87171" />
+                        <text x="75" y="402" fill="#F87171" font-family="'Times New Roman', Times, serif"
+                            font-size="22">Target Services (Nginx / Docker)</text>
+
+                        <!-- Arrow 1 -> 2 -->
+                        <path d="M 430 265 L 530 265" stroke="#38BDF8" stroke-width="4" />
+                        <text x="480" y="245" text-anchor="middle" fill="#38BDF8"
+                            font-family="'Times New Roman', Times, serif" font-size="20">Telemetry</text>
+
+                        <!-- Card 2: MCP Protocol Gateway -->
+                        <rect x="540" y="50" width="420" height="430" rx="14" fill="#1E293B" stroke="#A855F7"
+                            stroke-width="2" />
+                        <text x="565" y="105" fill="#A855F7" font-family="'Times New Roman', Times, serif"
+                            font-size="28" font-weight="bold">2. MCP Protocol Gateway</text>
+                        <text x="565" y="145" fill="#94A3B8" font-family="'Times New Roman', Times, serif"
+                            font-size="22">Standardized Context Bridge</text>
+
+                        <rect x="565" y="180" width="370" height="70" rx="8" fill="#0F172A" stroke="#334155" />
+                        <text x="585" y="222" fill="#FFFFFF" font-family="'Times New Roman', Times, serif"
+                            font-size="22">System Metrics Tool</text>
+
+                        <rect x="565" y="270" width="370" height="70" rx="8" fill="#0F172A" stroke="#334155" />
+                        <text x="585" y="312" fill="#FFFFFF" font-family="'Times New Roman', Times, serif"
+                            font-size="22">Log Inspection Tool</text>
+
+                        <rect x="565" y="360" width="370" height="70" rx="8" fill="#0F172A" stroke="#34D399" />
+                        <text x="585" y="402" fill="#34D399" font-family="'Times New Roman', Times, serif"
+                            font-size="22">Safe Remediation (Whitelist)</text>
+
+                        <!-- Arrow 2 -> 3 with wide 130px gap for full JSON-RPC visibility -->
+                        <path d="M 970 265 L 1090 265" stroke="#A855F7" stroke-width="4" />
+                        <text x="1030" y="245" text-anchor="middle" fill="#A855F7"
+                            font-family="'Times New Roman', Times, serif" font-size="22"
+                            font-weight="bold">JSON-RPC</text>
+
+                        <!-- Card 3: Agentic AI Core -->
+                        <rect x="1100" y="50" width="430" height="430" rx="14" fill="#1E293B" stroke="#34D399"
+                            stroke-width="2" />
+                        <text x="1125" y="105" fill="#34D399" font-family="'Times New Roman', Times, serif"
+                            font-size="28" font-weight="bold">3. Agentic AI Reasoning Core</text>
+                        <text x="1125" y="145" fill="#94A3B8" font-family="'Times New Roman', Times, serif"
+                            font-size="22">Autonomous ReAct Loop</text>
+
+                        <rect x="1125" y="180" width="380" height="70" rx="8" fill="#0F172A" stroke="#334155" />
+                        <text x="1145" y="222" fill="#FFFFFF" font-family="'Times New Roman', Times, serif"
+                            font-size="22">Anomaly Detection Engine</text>
+
+                        <rect x="1125" y="270" width="380" height="70" rx="8" fill="#0F172A" stroke="#334155" />
+                        <text x="1145" y="312" fill="#FFFFFF" font-family="'Times New Roman', Times, serif"
+                            font-size="22">LLM Root Cause Analysis</text>
+
+                        <rect x="1125" y="360" width="380" height="70" rx="8" fill="#0F172A" stroke="#34D399" />
+                        <text x="1145" y="402" fill="#34D399" font-family="'Times New Roman', Times, serif"
+                            font-size="22">Autonomous Self-Healing Decision</text>
+
+                        <!-- Feedback loop elevated for safe bottom clearance -->
+                        <path d="M 1315 490 L 1315 520 L 225 520 L 225 490" stroke="#34D399" stroke-width="3"
+                            stroke-dasharray="6 6" />
+                        <text x="770" y="512" text-anchor="middle" fill="#34D399"
+                            font-family="'Times New Roman', Times, serif" font-size="22" font-weight="bold">Automated
+                            Self-Recovery Loop (< 10 seconds)</text>
+                    </svg>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- SLIDE 8: CORE OPEN SOURCE TECHNOLOGIES -->
+            <!-- ============================================================ -->
+            <section>
+                <div class="main-title">Core Open Source Technologies</div>
+
+                <div class="slide-body">
+                    <div class="four-cards-grid">
+                        <!-- Tech 1 -->
+                        <div class="info-card">
+                            <div class="card-heading" style="color: #FB923C;">Ubuntu Linux</div>
+                            <div class="point-item">
+                                ▸ The gold standard open-source enterprise operating system.
+                            </div>
+                            <div class="point-item">
+                                ▸ Provides deep hardware and process introspection tools.
+                            </div>
+                        </div>
+
+                        <!-- Tech 2 -->
+                        <div class="info-card">
+                            <div class="card-heading" style="color: #38BDF8;">Docker & Jenkins</div>
+                            <div class="point-item">
+                                ▸ Containerization ensures reproducible system isolation.
+                            </div>
+                            <div class="point-item">
+                                ▸ Automated pipeline executes audit, testing, and continuous deployment.
+                            </div>
+                        </div>
+
+                        <!-- Tech 3 -->
+                        <div class="info-card">
+                            <div class="card-heading" style="color: #A855F7;">Model Context Protocol</div>
+                            <div class="point-item">
+                                ▸ Open communication standard bridging language models and tools.
+                            </div>
+                            <div class="point-item">
+                                ▸ Guarantees structured command execution with strict permission limits.
+                            </div>
+                        </div>
+
+                        <!-- Tech 4 -->
+                        <div class="info-card">
+                            <div class="card-heading" style="color: #34D399;">Large Language Models</div>
+                            <div class="point-item">
+                                ▸ Provides human-like diagnostic reasoning and incident categorization.
+                            </div>
+                            <div class="point-item">
+                                ▸ Equipped with offline fallback rules when cloud networks disconnect.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- SLIDE 9: EXPECTED WORKFLOW & IMPACT -->
+            <!-- ============================================================ -->
+            <section>
+                <div class="main-title">Expected Workflow: Autonomous Self-Healing</div>
+
+                <div class="slide-body">
+                    <div class="two-column-layout">
+                        <!-- Left: Step-by-Step Scenario -->
+                        <div class="column-half">
+                            <div class="point-item">
+                                ▸ <span class="danger">Step 1 (Incident):</span> Web service experiences an unexpected
+                                crash.
+                            </div>
+                            <div class="point-item">
+                                ▸ <span class="highlight">Step 2 (Detection):</span> AI Agent spots downtime via MCP
+                                within 5 seconds.
+                            </div>
+                            <div class="point-item">
+                                ▸ <span class="highlight">Step 3 (Diagnosis):</span> Agent reads error logs and
+                                classifies SEV-1 failure.
+                            </div>
+                            <div class="point-item">
+                                ▸ <span class="success">Step 4 (Recovery):</span> Agent restarts service safely via
+                                Whitelist in under 7 seconds.
+                            </div>
+                        </div>
+
+                        <!-- Right: Monospace Output without internal function names -->
+                        <div class="column-half">
+                            <div class="sim-box">
+                                <div style="color: #94A3B8; margin-bottom: 12px;">// SIMULATED INCIDENT RESPONSE LOG
+                                </div>
+                                <div><span style="color: #F87171;">[CRITICAL]</span> Target web service stopped (502
+                                    Gateway Error)</div>
+                                <div style="margin-top: 10px;"><span style="color: #38BDF8;">[AGENT]</span> Anomaly
+                                    detected via MCP health check (Nginx service)</div>
+                                <div><span style="color: #38BDF8;">[AI-RCA]</span> Root Cause: Process killed
+                                    unexpectedly</div>
+                                <div><span style="color: #FBBF24;">[DECISION]</span> Recommended Action:
+                                    restart_docker_container</div>
+                                <div style="margin-top: 10px;"><span style="color: #34D399;">[ACTION]</span> Whitelist
+                                    validated: Approved for execution</div>
+                                <div><span style="color: #34D399;">[SUCCESS]</span> Container restarted. Status: 200 OK
+                                </div>
+                                <div
+                                    style="margin-top: 14px; border-top: 1px solid #334155; padding-top: 10px; color: #34D399; font-weight: bold;">
+                                    Total Recovery Time: 6.8 seconds (Zero human on-call needed)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- SLIDE 10: EXPECTED IMPACT & CONCLUSION -->
+            <!-- ============================================================ -->
+            <section style="justify-content: center !important; align-items: center !important; text-align: center;">
+                <div class="slide-body"
+                    style="flex-direction: column; text-align: center; max-width: 1400px; margin: 0 auto;">
+                    <div class="main-title" style="margin-bottom: 40px !important;">
+                        Transforming Linux Operations with Agentic AI
+                    </div>
+
+                    <div style="display: flex; gap: 40px; justify-content: center; width: 100%; margin-bottom: 50px;">
+                        <div class="info-card" style="flex: 1; text-align: left;">
+                            <div class="card-heading" style="color: var(--danger-color); text-align: center;">Before
+                                (Manual DevOps)</div>
+                            <div class="point-item">▸ MTTR: 30 to 60 minutes</div>
+                            <div class="point-item">▸ Constant midnight wake-up calls</div>
+                            <div class="point-item">▸ Alert fatigue and human error</div>
+                        </div>
+
+                        <div class="info-card" style="flex: 1; text-align: left; border-color: var(--success-color);">
+                            <div class="card-heading" style="color: var(--success-color); text-align: center;">After
+                                (Intelligent DevOps)</div>
+                            <div class="point-item">▸ <span class="success">MTTR: Under 10 seconds</span></div>
+                            <div class="point-item">▸ Autonomous 24/7 self-healing</div>
+                            <div class="point-item">▸ Safe, protocol-driven execution</div>
+                        </div>
+                    </div>
+
+                    <div style="border-top: 1px solid var(--border-color); width: 500px; margin: 0 auto 30px auto;">
+                    </div>
+
+                    <div style="font-size: 34px; color: #FFFFFF; font-weight: bold; margin-bottom: 12px;">
+                        Thank You for Your Attention!
+                    </div>
+                    <div style="font-size: 26px; color: #94A3B8;">
+                        We look forward to your questions and valuable guidance.
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <!-- Reveal.js Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+
+    <script>
+        // Minimalist Reveal.js configuration for 16:9 presentation and crisp Canva export
+        Reveal.initialize({
+            width: 1920,
+            height: 1080,
+            margin: 0.04,
+            minScale: 0.2,
+            maxScale: 2.0,
+            controls: true,
+            progress: true,
+            center: true,
+            hash: true,
+            slideNumber: 'c/t',
+            transition: 'none',
+            pdfSeparateFragments: false
+        });
+
+        // Fast PDF Export for Canva
+        function exportToCanvaPdf() {
+            var currentUrl = window.location.href;
+            if (!currentUrl.includes('print-pdf')) {
+                var separator = currentUrl.includes('?') ? '&' : '?';
+                window.location.href = currentUrl + separator + 'print-pdf';
+            } else {
+                window.print();
+            }
+        }
+
+        // Auto trigger print dialog if loaded in print-pdf mode
+        if (window.location.search.match(/print-pdf/gi)) {
+            window.addEventListener('load', function () {
+                setTimeout(function () {
+                    window.print();
+                }, 1000);
+            });
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo: Giám sát hạ tầng Linux và AI Agent</title>
+    <style>
+        :root {
+            --bg: #0B1120;
+            --card: #151E32;
+            --card-inner: #0F172A;
+            --border: #26334D;
+            --text: #F1F5F9;
+            --muted: #94A3B8;
+            --cyan: #38BDF8;
+            --green: #10B981;
+            --amber: #F59E0B;
+            --red: #EF4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+            padding: 40px 56px;
+            max-width: 1500px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin-bottom: 36px;
+        }
+
+        .title-group h1 {
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: -0.4px;
+            color: #FFFFFF;
+            padding-left: 16px;
+            border-left: 5px solid #38BDF8;
+            text-shadow: 0 2px 16px rgba(56, 189, 248, 0.25);
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .status-ok {
+            background: rgba(16, 185, 129, 0.14);
+            color: #34D399;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        .status-err {
+            background: rgba(239, 68, 68, 0.15);
+            color: #F87171;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .switch-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, rgba(2, 132, 199, 0.22), rgba(16, 185, 129, 0.16));
+            border: 1.5px solid #38BDF8;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #FFFFFF;
+            cursor: pointer;
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        .switch-box input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #10B981;
+            cursor: pointer;
+        }
+
+        .switch-box:has(input:checked) {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(6, 182, 212, 0.22));
+            border-color: #34D399;
+            box-shadow: 0 0 22px rgba(16, 185, 129, 0.38);
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 9px 16px;
+            color: #FFFFFF;
+            transition: opacity 0.15s ease, transform 0.1s ease;
+        }
+
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-blue {
+            background: #0284C7;
+        }
+
+        .btn-red {
+            background: #DC2626;
+        }
+
+        .btn-amber {
+            background: #D97706;
+        }
+
+        .btn-green {
+            background: #059669;
+        }
+
+        .btn-ai-approve {
+            background: linear-gradient(135deg, #10B981, #0284C7);
+            padding: 10px 18px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+            border: 1px solid rgba(52, 211, 153, 0.5);
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .provider-select {
+            background: var(--card-inner);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .provider-select:focus {
+            border-color: var(--cyan);
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 36px;
+        }
+
+        .kpi-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 22px 26px;
+        }
+
+        .kpi-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .kpi-num {
+            font-size: 28px;
+            font-weight: 800;
+            color: #FFFFFF;
+            margin-bottom: 10px;
+        }
+
+        .bar-bg {
+            height: 6px;
+            background: var(--card-inner);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: var(--cyan);
+            transition: width 0.35s ease, background 0.3s ease;
+        }
+
+        .sparkline-svg {
+            width: 100%;
+            height: 36px;
+            margin-top: 12px;
+            display: block;
+            overflow: visible;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 0.9fr 1.3fr;
+            gap: 32px;
+            margin-bottom: 36px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #FFFFFF;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .svc-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-inner);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px 20px;
+        }
+
+        .svc-name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .tag {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        .tag-ok {
+            background: rgba(16, 185, 129, 0.16);
+            color: #34D399;
+        }
+
+        .tag-down {
+            background: rgba(239, 68, 68, 0.18);
+            color: #F87171;
+        }
+
+        .tag-sev {
+            background: rgba(239, 68, 68, 0.2);
+            color: #FCA5A5;
+            border: 1px solid #EF4444;
+        }
+
+        /* Service selector chips for multi-select chaos */
+        .svc-selector-label {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .svc-selector-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .svc-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--card-inner);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 13px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .svc-chip input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #EF4444;
+            cursor: pointer;
+        }
+
+        .svc-chip:has(input:checked) {
+            border-color: #EF4444;
+            background: rgba(239, 68, 68, 0.12);
+        }
+
+        .svc-chip:hover {
+            border-color: var(--cyan);
+        }
+
+        .demo-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .btn-security {
+            background: linear-gradient(135deg, #475569, #334155);
+            border: 1px solid #64748B;
+        }
+
+        .whitelist-box {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 13px;
+            color: #FCA5A5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ai-panel {
+            background: var(--card-inner);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .ai-panel.alert {
+            border-color: rgba(239, 68, 68, 0.45);
+            background: linear-gradient(180deg, rgba(239, 68, 68, 0.06), rgba(15, 23, 42, 0.95));
+        }
+
+        .ai-summary-box {
+            border-left: 4px solid #EF4444;
+            padding-left: 14px;
+            margin-bottom: 16px;
+        }
+
+        .ai-summary-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #FCA5A5;
+            line-height: 1.45;
+        }
+
+        .ai-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .ai-meta-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(56, 189, 248, 0.12);
+            color: #7DD3FC;
+            border: 1px solid rgba(56, 189, 248, 0.28);
+        }
+
+        .ai-meta-pill.status-pill-warn {
+            background: rgba(245, 158, 11, 0.12);
+            color: #FCD34D;
+            border-color: rgba(245, 158, 11, 0.3);
+        }
+
+        .ai-action-row {
+            margin-top: 12px;
+            padding: 16px 18px;
+            background: rgba(21, 30, 50, 0.95);
+            border: 1px solid var(--border);
+            border-left: 3px solid #38BDF8;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .ai-action-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #FFFFFF;
+        }
+
+        .ai-target-badge {
+            background: rgba(56, 189, 248, 0.14);
+            color: #38BDF8;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            padding: 2px 10px;
+            border-radius: 6px;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .ai-action-row p {
+            font-size: 13px;
+            color: #CBD5E1;
+            line-height: 1.55;
+            margin-top: 8px;
+        }
+
+        .tag-warn {
+            background: rgba(245, 158, 11, 0.18);
+            color: #FBBF24;
+            border: 1px solid rgba(245, 158, 11, 0.45);
+        }
+
+        .ai-loading-box {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 14px;
+            color: #38BDF8;
+            font-weight: 600;
+            padding: 6px 0;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2.5px solid rgba(56, 189, 248, 0.25);
+            border-top-color: #38BDF8;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .ai-meta-legacy-removed { display: none; }
+
+        code {
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 12px;
+            background: #090D16;
+            color: var(--cyan);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .log-box {
+            background: var(--card-inner);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px 20px;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 13px;
+            max-height: 210px;
+            overflow-y: auto;
+        }
+
+        .log-row {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            margin-bottom: 10px;
+            line-height: 1.55;
+        }
+
+        .log-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .log-time {
+            color: #64748B;
+            flex-shrink: 0;
+        }
+
+        .log-tag {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        .log-tag-INFO { background: rgba(148, 163, 184, 0.14); color: #94A3B8; }
+        .log-tag-WARN { background: rgba(245, 158, 11, 0.16); color: #FBBF24; }
+        .log-tag-CRITICAL, .log-tag-ERROR { background: rgba(239, 68, 68, 0.18); color: #F87171; }
+        .log-tag-SUCCESS { background: rgba(16, 185, 129, 0.16); color: #34D399; }
+
+        .lvl-INFO {
+            color: #94A3B8;
+        }
+
+        .lvl-WARN {
+            color: #FBBF24;
+        }
+
+        .lvl-CRITICAL,
+        .lvl-ERROR {
+            color: #F87171;
+            font-weight: 600;
+        }
+
+        .lvl-SUCCESS {
+            color: #34D399;
+            font-weight: 600;
+        }
+
+        .heal-progress-box {
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-top: 4px;
+        }
+
+        .heal-progress-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--cyan);
+            margin-bottom: 8px;
+        }
+
+        .heal-success-box {
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-top: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #34D399;
+        }
+
+        @media (max-width: 960px) {
+
+            .kpi-grid,
+            .grid-2,
+            .demo-actions,
+            .svc-selector-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <div class="title-group">
+            <h1>Giám sát hạ tầng Linux và AI Agent</h1>
+        </div>
+
+        <div class="header-controls">
+            <div id="healthBadge" class="status-badge status-ok">
+                <span class="dot"></span>
+                <span id="healthLabel">Hệ thống ổn định</span>
+            </div>
+
+            <label class="switch-box">
+                <input type="checkbox" id="autoToggle" onchange="toggleAuto()">
+                <span>Tự động sửa lỗi bằng AI</span>
+            </label>
+        </div>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-top"><span>Tải CPU</span><span id="cpuCores">- nhân</span></div>
+            <div class="kpi-num" id="cpuVal">0%</div>
+            <div class="bar-bg">
+                <div class="bar-fill" id="cpuBar" style="width: 0%"></div>
+            </div>
+            <svg id="cpuSparkline" class="sparkline-svg" viewBox="0 0 240 36" preserveAspectRatio="none"></svg>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-top"><span>Bộ nhớ RAM</span><span id="ramInfo">- GB</span></div>
+            <div class="kpi-num" id="ramVal">0%</div>
+            <div class="bar-bg">
+                <div class="bar-fill" id="ramBar" style="width: 0%"></div>
+            </div>
+            <svg id="ramSparkline" class="sparkline-svg" viewBox="0 0 240 36" preserveAspectRatio="none"></svg>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-top"><span>Dung lượng ổ đĩa</span><span id="diskInfo">- GB</span></div>
+            <div class="kpi-num" id="diskVal">0%</div>
+            <div class="bar-bg">
+                <div class="bar-fill" id="diskBar" style="width: 0%"></div>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-top"><span>Dịch vụ hệ thống</span><span id="engineTag">Bộ suy luận: cục bộ</span></div>
+            <div class="kpi-num" id="svcSummary">0 / 0</div>
+            <div class="bar-bg">
+                <div class="bar-fill" id="svcBar" style="width: 100%; background: var(--green)"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-title">
+                <span>Trạng thái dịch vụ</span>
+                <span style="font-size: 12px; color: var(--muted);" id="lastTime">-</span>
+            </div>
+            <div id="servicesBox" style="display: flex; flex-direction: column; gap: 10px;"></div>
+            <div id="autoHealStatus"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <span>Điều khiển mô phỏng sự cố</span>
+            </div>
+
+            <div>
+                <div class="svc-selector-label">Chọn 1 hoặc nhiều dịch vụ để đánh sập:</div>
+                <div id="serviceSelector" class="svc-selector-grid"></div>
+            </div>
+
+            <div class="demo-actions">
+                <button class="btn-red" onclick="triggerServiceDown()">Đánh sập dịch vụ đã chọn</button>
+                <button class="btn-amber" onclick="triggerChaos('cpu_spike')">Tăng tải CPU</button>
+                <button class="btn-green" onclick="triggerChaos('restore')">Khôi phục tất cả</button>
+                <button class="btn-security" onclick="testWhitelistProtection()">Kiểm tra bảo mật Whitelist</button>
+            </div>
+            <div id="whitelistResult"></div>
+
+            <div class="card-title" style="margin-top: 4px;">
+                <span>Phân tích và đề xuất từ AI</span>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <select id="providerSelect" class="provider-select" onchange="changeProvider()">
+                        <option value="mock">Cục bộ</option>
+                        <option value="gemini">Google Gemini</option>
+                    </select>
+                    <span id="sevTag" class="tag tag-ok">Bình thường</span>
+                </div>
+            </div>
+            <div id="aiBox" class="ai-panel">
+                <p style="font-size: 14px; color: var(--muted);">
+                    Hệ thống đang ổn định, hãy chọn sự cố ở trên để bắt đầu mô phỏng
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">
+            <span>Nhật ký hoạt động</span>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <span style="font-size: 12px; color: var(--muted);">Tự cập nhật mỗi 3 giây</span>
+                <button type="button" class="btn-security btn-sm" onclick="downloadLogs()">Tải log</button>
+                <button type="button" class="btn-security btn-sm" onclick="clearLogs()">Xóa nhật ký</button>
+            </div>
+        </div>
+        <div id="logBox" class="log-box"></div>
+    </div>
+
+    <script>
+        let selectorInitialized = false;
+        let isAutoHealing = false;
+        let isUpdatingSettings = false;
+        let isAnalyzingAI = false;
+        let incidentStartTime = null;
+        const cpuHistory = [];
+        const ramHistory = [];
+        let latestLogs = [];
+
+        function formatLogTag(level, msg) {
+            if (level === 'CRITICAL' || level === 'ERROR') {
+                return (msg || '').toLowerCase().includes('từ chối') ? 'BẢO MẬT' : 'SỰ CỐ';
+            }
+            if (level === 'WARN') return 'CẢNH BÁO';
+            if (level === 'SUCCESS') return 'THÀNH CÔNG';
+            return 'THÔNG TIN';
+        }
+
+        function renderSparkline(svgId, history, strokeColor) {
+            const svg = document.getElementById(svgId);
+            if (!svg || history.length === 0) return;
+            const w = 240;
+            const h = 36;
+            const pad = 2;
+            const pts = history.length === 1 ? [history[0], history[0]] : history;
+            const stepX = w / Math.max(1, pts.length - 1);
+            const coords = pts.map((val, idx) => {
+                const x = (idx * stepX).toFixed(1);
+                const clamped = Math.max(0, Math.min(100, val));
+                const y = (h - pad - (clamped / 100) * (h - pad * 2)).toFixed(1);
+                return `${x},${y}`;
+            });
+            const polyPoints = coords.join(' ');
+            const areaPoints = `0,${h} ${polyPoints} ${w},${h}`;
+            svg.innerHTML = `
+                <polygon points="${areaPoints}" fill="${strokeColor}" fill-opacity="0.14"></polygon>
+                <polyline points="${polyPoints}" fill="none" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+            `;
+        }
+
+        function barColor(v) {
+            if (v >= 90) return '#EF4444';
+            if (v >= 75) return '#F59E0B';
+            return '#38BDF8';
+        }
+
+        function translateEngine(engine) {
+            if (!engine) return 'Hệ thống chẩn đoán cục bộ';
+            if (engine.includes('local')) return 'Hệ thống chẩn đoán cục bộ';
+            if (engine.includes('gemini')) return 'Google Gemini';
+            if (engine.includes('openai')) return 'OpenAI';
+            return engine;
+        }
+
+        function translateStatus(status) {
+            if (status === 'AWAITING_APPROVAL') return 'Chờ phê duyệt';
+            if (status === 'EXECUTED') return 'Đã tự động xử lý';
+            return 'Không có';
+        }
+
+        function translateSeverity(sev) {
+            if (!sev) return 'Nghiêm trọng mức 1';
+            if (sev.includes('SEV-1')) return 'Nghiêm trọng mức 1';
+            if (sev.includes('SEV-2')) return 'Nghiêm trọng mức 2';
+            if (sev.includes('SEV-3')) return 'Nghiêm trọng mức 3';
+            return sev;
+        }
+
+        function translateAction(action) {
+            const map = {
+                restart_service: 'Khởi động lại dịch vụ',
+                reload_service: 'Tải lại dịch vụ',
+                clean_tmp_files: 'Dọn dẹp tệp tạm',
+                restart_docker_container: 'Khởi động lại container'
+            };
+            return map[action] || action;
+        }
+
+        function initServiceSelector(services) {
+            if (selectorInitialized || !services.length) return;
+            selectorInitialized = true;
+            document.getElementById('serviceSelector').innerHTML = services.map(s => `
+                <label class="svc-chip">
+                    <input type="checkbox" name="chaosSvc" value="${s.service_name}">
+                    <span>${s.service_name}</span>
+                </label>
+            `).join('');
+        }
+
+        async function refresh() {
+            try {
+                const res = await fetch('/api/status');
+                const data = await res.json();
+                render(data);
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function render(data) {
+            const report = data.report || {};
+            const m = data.metrics || {};
+            const ok = report.system_health === 'HEALTHY';
+
+            const badge = document.getElementById('healthBadge');
+            badge.className = 'status-badge ' + (ok ? 'status-ok' : 'status-err');
+            document.getElementById('healthLabel').textContent = ok ? 'Hệ thống ổn định' : 'Phát hiện sự cố';
+            document.getElementById('lastTime').textContent = report.timestamp || '-';
+            document.getElementById('autoToggle').checked = !!data.auto_remediation;
+
+            const providerMap = { mock: 'cục bộ', gemini: 'Gemini', openai: 'OpenAI' };
+            document.getElementById('engineTag').textContent = 'Bộ suy luận: ' + (providerMap[data.llm_provider] || data.llm_provider);
+            const providerSelect = document.getElementById('providerSelect');
+            if (providerSelect && data.llm_provider && !isUpdatingSettings && document.activeElement !== providerSelect) {
+                providerSelect.value = data.llm_provider;
+            }
+
+            const cpu = m.cpu?.percent_used ?? 0;
+            cpuHistory.push(cpu);
+            if (cpuHistory.length > 20) cpuHistory.shift();
+            document.getElementById('cpuVal').textContent = cpu + '%';
+            document.getElementById('cpuCores').textContent = (m.cpu?.core_count ?? '-') + ' nhân';
+            document.getElementById('cpuBar').style.width = Math.min(100, cpu) + '%';
+            document.getElementById('cpuBar').style.background = barColor(cpu);
+            renderSparkline('cpuSparkline', cpuHistory, barColor(cpu));
+
+            const ram = m.memory?.percent_used ?? 0;
+            ramHistory.push(ram);
+            if (ramHistory.length > 20) ramHistory.shift();
+            document.getElementById('ramVal').textContent = ram + '%';
+            document.getElementById('ramInfo').textContent = (m.memory?.used_gb ?? 0) + ' / ' + (m.memory?.total_gb ?? 0) + ' GB';
+            document.getElementById('ramBar').style.width = Math.min(100, ram) + '%';
+            document.getElementById('ramBar').style.background = barColor(ram);
+            renderSparkline('ramSparkline', ramHistory, barColor(ram));
+
+            if ((report.detected_issues_count || 0) > 0 && incidentStartTime === null) {
+                incidentStartTime = Date.now();
+            } else if ((report.detected_issues_count || 0) === 0 && !isAutoHealing) {
+                incidentStartTime = null;
+            }
+
+            const disk = m.disk?.percent_used ?? 0;
+            document.getElementById('diskVal').textContent = disk + '%';
+            document.getElementById('diskInfo').textContent = (m.disk?.used_gb ?? 0) + ' / ' + (m.disk?.total_gb ?? 0) + ' GB';
+            document.getElementById('diskBar').style.width = Math.min(100, disk) + '%';
+            document.getElementById('diskBar').style.background = barColor(disk);
+
+            const services = data.services || [];
+            initServiceSelector(services);
+
+            const active = services.filter(s => s.is_active).length;
+            document.getElementById('svcSummary').textContent = active + ' / ' + services.length;
+            document.getElementById('svcBar').style.width = (services.length ? Math.round(active / services.length * 100) : 100) + '%';
+            document.getElementById('svcBar').style.background = active === services.length ? '#10B981' : '#EF4444';
+
+            document.getElementById('servicesBox').innerHTML = services.map(s => `
+                <div class="svc-item">
+                    <div class="svc-name">
+                        <span class="dot" style="color: ${s.is_active ? '#10B981' : '#EF4444'}"></span>
+                        <span>${s.service_name}</span>
+                    </div>
+                    <span class="tag ${s.is_active ? 'tag-ok' : 'tag-down'}">
+                        ${s.is_active ? 'Hoạt động' : 'Ngừng hoạt động'}
+                    </span>
+                </div>
+            `).join('');
+
+            const ai = report.ai_analysis;
+            const sevTag = document.getElementById('sevTag');
+            const aiBox = document.getElementById('aiBox');
+
+            if (isAnalyzingAI) {
+                // Giữ nguyên trạng thái đang phân tích trong lúc chờ phản hồi từ API
+            } else if (!ai || (report.detected_issues_count || 0) === 0) {
+                sevTag.className = 'tag tag-ok';
+                sevTag.textContent = 'Bình thường';
+                aiBox.className = 'ai-panel';
+                aiBox.innerHTML = `<p style="font-size: 14px; color: var(--muted);">Hệ thống đang ổn định, hãy chọn sự cố ở trên để bắt đầu mô phỏng</p>`;
+            } else {
+                sevTag.className = 'tag tag-sev';
+                sevTag.textContent = translateSeverity(ai.severity);
+                aiBox.className = 'ai-panel alert';
+
+                const clean = s => (s || '').toString().replace(/\.+$/, '');
+                const recs = ai.recommended_actions || [];
+                if (recs.length > 0) {
+                    aiBox.innerHTML = `
+                        <div class="ai-summary-box">
+                            <div class="ai-summary-title">
+                                ${clean(ai.root_cause_summary || 'Phát hiện bất thường hệ thống')}
+                            </div>
+                            <div class="ai-meta">
+                                <span class="ai-meta-pill">Bộ phân tích: ${translateEngine(ai.engine)}</span>
+                                <span class="ai-meta-pill status-pill-warn">Trạng thái: ${translateStatus(report.remediation_status)}</span>
+                            </div>
+                        </div>
+                        ${recs.map(r => `
+                            <div class="ai-action-row">
+                                <div>
+                                    <div class="ai-action-header">
+                                        <span>Mục tiêu</span>
+                                        <span class="ai-target-badge">${r.target}</span>
+                                    </div>
+                                    <div style="font-size: 13px; color: #E2E8F0; font-weight: 600; margin-top: 6px;">
+                                        Đề xuất: ${translateAction(r.remediation)}
+                                    </div>
+                                    <p>${clean(r.reason)}</p>
+                                </div>
+                                <button class="btn-ai-approve" style="white-space: nowrap;" onclick="remediate('${r.remediation}', '${r.target}')">
+                                    Phê duyệt và sửa ngay
+                                </button>
+                            </div>
+                        `).join('')}
+                    `;
+                } else {
+                    aiBox.innerHTML = `<pre style="white-space: pre-wrap; font-size: 13px;">${clean(ai.analysis || JSON.stringify(ai, null, 2))}</pre>`;
+                }
+            }
+
+            const logs = data.event_logs || [];
+            latestLogs = logs;
+            document.getElementById('logBox').innerHTML = logs.slice(0, 15).map(l => {
+                const msg = (l.message || '').replace(/\.+$/, '');
+                const tag = formatLogTag(l.level, msg);
+                return `
+                    <div class="log-row">
+                        <span class="log-time">[${l.time}]</span>
+                        <span class="log-tag log-tag-${l.level}">${tag}</span>
+                        <span class="lvl-${l.level}">${msg}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function runDiagnosis() {
+            await fetch('/api/diagnose', { method: 'POST' });
+            await refresh();
+        }
+
+        async function triggerServiceDown() {
+            const checked = Array.from(document.querySelectorAll('input[name="chaosSvc"]:checked')).map(el => el.value);
+            if (checked.length === 0) {
+                alert('Vui lòng chọn ít nhất 1 dịch vụ để mô phỏng sự cố');
+                return;
+            }
+            await triggerChaos('service_down', checked);
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        function showHealProgress(percent, text) {
+            const container = document.getElementById('autoHealStatus');
+            let fill = document.getElementById('healBarFill');
+            if (!fill) {
+                container.innerHTML = `
+                    <div class="heal-progress-box">
+                        <div class="heal-progress-top">
+                            <span id="healText">${text}</span>
+                            <span id="healPercent">${percent}%</span>
+                        </div>
+                        <div class="bar-bg">
+                            <div id="healBarFill" class="bar-fill" style="width: ${percent}%; background: linear-gradient(90deg, #38BDF8, #10B981); transition: width 0.2s linear;"></div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                document.getElementById('healText').textContent = text;
+                document.getElementById('healPercent').textContent = percent + '%';
+                fill.style.width = percent + '%';
+            }
+        }
+
+        function clearSelectedServices(target = null) {
+            document.querySelectorAll('input[name="chaosSvc"]').forEach(el => {
+                if (!target || el.value === target) {
+                    el.checked = false;
+                }
+            });
+        }
+
+        function showHealSuccess(label, durationSec = null, isManual = false) {
+            const mttrText = durationSec ? ` trong ${durationSec} giây` : '';
+            const prefix = isManual
+                ? '✓ Đã phê duyệt và khôi phục thủ công thành công'
+                : '✓ AI đã tự động sửa thành công';
+            document.getElementById('autoHealStatus').innerHTML = `
+                <div class="heal-success-box">
+                    ${prefix}: ${label}${mttrText}
+                </div>
+            `;
+        }
+
+        async function animateProgress(fromPct, toPct, text, durationMs) {
+            const steps = Math.max(1, toPct - fromPct);
+            const stepMs = durationMs / steps;
+            for (let p = fromPct; p <= toPct; p++) {
+                showHealProgress(p, text);
+                await sleep(stepMs);
+            }
+        }
+
+        async function runAutoHealSequence(label) {
+            if (isAutoHealing) return;
+            isAutoHealing = true;
+            const startedAt = incidentStartTime || Date.now();
+            try {
+                // Giữ trạng thái sự cố hiển thị rõ trong 0.7s trước khi AI bắt đầu chạy
+                showHealProgress(0, 'AI đang tiếp nhận cảnh báo sự cố');
+                await sleep(700);
+
+                await animateProgress(1, 24, 'AI đang thu thập log và chỉ số hệ thống qua MCP', 1400);
+                await sleep(900);
+
+                await animateProgress(25, 58, 'Đang phân tích nguyên nhân gốc rễ sự cố', 1800);
+                await sleep(1100);
+
+                await animateProgress(59, 86, 'Đang thực thi lệnh khôi phục an toàn theo Whitelist', 1600);
+                await sleep(900);
+
+                await fetch('/api/diagnose', { method: 'POST' });
+                await animateProgress(87, 100, 'Đang kiểm tra lại sức khỏe dịch vụ sau khôi phục', 1100);
+
+                const elapsedSec = ((Date.now() - startedAt) / 1000).toFixed(1);
+                incidentStartTime = null;
+                clearSelectedServices();
+                await refresh();
+                showHealSuccess(label, elapsedSec, false);
+            } finally {
+                isAutoHealing = false;
+            }
+        }
+
+        function showAiAnalyzing(provider) {
+            const sevTag = document.getElementById('sevTag');
+            const aiBox = document.getElementById('aiBox');
+            sevTag.className = 'tag tag-warn';
+            sevTag.textContent = 'Đang phân tích';
+            aiBox.className = 'ai-panel';
+            const msg = provider === 'gemini'
+                ? 'Đang gửi dữ liệu sự cố tới Google Gemini để phân tích nguyên nhân'
+                : 'Đang phân tích sự cố hệ thống qua MCP';
+            aiBox.innerHTML = `
+                <div class="ai-loading-box">
+                    <div class="spinner"></div>
+                    <span>${msg}</span>
+                </div>
+            `;
+        }
+
+        async function triggerChaos(scenario, targets = null) {
+            const autoEnabled = document.getElementById('autoToggle').checked;
+            const currentProvider = document.getElementById('providerSelect').value;
+            document.getElementById('autoHealStatus').innerHTML = '';
+
+            if (scenario === 'restore') {
+                incidentStartTime = null;
+                clearSelectedServices();
+                await fetch('/api/chaos', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ scenario, targets })
+                });
+                await refresh();
+                return;
+            }
+
+            incidentStartTime = Date.now();
+            isAnalyzingAI = true;
+            showAiAnalyzing(currentProvider);
+            try {
+                await fetch('/api/chaos', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ scenario, targets, skip_auto_remediate: autoEnabled })
+                });
+            } finally {
+                isAnalyzingAI = false;
+            }
+            await refresh();
+
+            if (autoEnabled) {
+                const label = scenario === 'service_down' && targets
+                    ? targets.join(', ')
+                    : 'tài nguyên CPU hệ thống';
+                await runAutoHealSequence(label);
+            }
+        }
+
+        async function remediate(action, target) {
+            const startedAt = incidentStartTime;
+            const res = await fetch('/api/remediate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action, target })
+            });
+            const data = await res.json();
+            if (data.result?.status !== 'rejected') {
+                clearSelectedServices(target === 'system' ? null : target);
+            }
+            await refresh();
+            if (data.result?.status !== 'rejected' && (data.report?.detected_issues_count || 0) === 0) {
+                clearSelectedServices();
+                incidentStartTime = null;
+                showHealSuccess(target === 'system' ? 'tài nguyên CPU hệ thống' : target, null, true);
+            }
+        }
+
+        async function testWhitelistProtection() {
+            const res = await fetch('/api/remediate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'dangerous_rm_rf', target: '/var/log' })
+            });
+            const data = await res.json();
+            const msg = (data.result?.message || 'Hành động bị từ chối do ngoài danh sách Whitelist').replace(/\.+$/, '');
+            document.getElementById('whitelistResult').innerHTML = `
+                <div class="whitelist-box">
+                    <span><strong>🛡️ Bảo mật Whitelist:</strong> ${msg}</span>
+                    <button type="button" class="btn-sm" style="background: transparent; color: #CBD5E1; padding: 2px 8px;" onclick="document.getElementById('whitelistResult').innerHTML = ''">Đóng</button>
+                </div>
+            `;
+            await refresh();
+        }
+
+        async function changeProvider() {
+            const provider = document.getElementById('providerSelect').value;
+            const hasIncident = document.getElementById('healthLabel').textContent === 'Phát hiện sự cố';
+            isUpdatingSettings = true;
+            if (hasIncident) {
+                isAnalyzingAI = true;
+                showAiAnalyzing(provider);
+            }
+            try {
+                const res = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ llm_provider: provider })
+                });
+                const data = await res.json();
+                isAnalyzingAI = false;
+                render(data);
+            } finally {
+                isAnalyzingAI = false;
+                isUpdatingSettings = false;
+            }
+        }
+
+        async function clearLogs() {
+            const res = await fetch('/api/logs/clear', { method: 'POST' });
+            const data = await res.json();
+            render(data);
+        }
+
+        function downloadLogs() {
+            const lines = (latestLogs || []).map(l => {
+                const msg = (l.message || '').replace(/\.+$/, '');
+                const tag = formatLogTag(l.level, msg);
+                return `[${l.time}] [${tag}] ${msg}`;
+            });
+            const content = lines.join('\n') || 'Chưa có nhật ký hoạt động';
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'devops-agent-logs.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        async function toggleAuto() {
+            const enabled = document.getElementById('autoToggle').checked;
+            const res = await fetch('/api/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ auto_remediation: enabled })
+            });
+            const data = await res.json();
+            render(data);
+
+            if (enabled && data.report && data.report.detected_issues_count > 0) {
+                const targets = (data.report.detected_issues || [])
+                    .map(i => i.target || 'tài nguyên CPU')
+                    .filter((v, i, a) => a.indexOf(v) === i);
+                await runAutoHealSequence(targets.join(', '));
+            } else if (!enabled) {
+                document.getElementById('autoHealStatus').innerHTML = '';
+            }
+        }
+
+        refresh();
+        setInterval(refresh, 3000);
+    </script>
+</body>
+
+</html>

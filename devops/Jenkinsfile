@@ -136,9 +136,10 @@ pipeline {
             steps {
                 echo "=== [GIAI ĐOẠN 7] KIỂM TRA SỨC KHỎE DỊCH VỤ SAU TRIỂN KHAI ==="
                 sh '''
-                    echo "Chờ dịch vụ mục tiêu sẵn sàng..."
+                    echo "Chờ dịch vụ mục tiêu và Web Dashboard sẵn sàng..."
                     sleep 5
                     curl -s -f http://localhost:8080/ > /dev/null && echo "Target Service HTTP 200 OK!" || echo "Target Service đang khởi động..."
+                    curl -s -f http://localhost:8000/health > /dev/null && echo "Agent Web Dashboard HTTP 200 OK!" || echo "Web Dashboard đang khởi động..."
                     
                     echo "Kiểm tra log của AI DevOps Agent:"
                     cd devops

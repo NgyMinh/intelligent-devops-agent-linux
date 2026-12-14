@@ -25,6 +25,7 @@ services:
       dockerfile: devops/Dockerfile
     container_name: devops-intelligent-agent
     restart: unless-stopped
+    user: root
     networks:
       - devops_net
     env_file:
@@ -32,16 +33,19 @@ services:
     environment:
       - APP_ENV=production
       - LOG_LEVEL=INFO
-      - CHECK_INTERVAL_SECONDS=30
+      - CHECK_INTERVAL_SECONDS=15
       - AUTO_REMEDIATION=false
+      - WEB_PORT=8000
+    ports:
+      - "8000:8000"
     volumes:
-      # Mount Docker socket để Agent có thể theo dõi và tương tác với các container khác trên máy chủ
-      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # Mount Docker socket với quyền đọc/ghi để Agent giám sát và khôi phục container mục tiêu thật
+      - /var/run/docker.sock:/var/run/docker.sock
       - agent_logs:/app/logs
     depends_on:
       target-service:
         condition: service_healthy
-    command: ["python3", "-m", "agent.agent_core"]
+    command: ["python3", "-m", "agent.web_api"]
 
   # ----------------------------------------------------------------------------
   # DỊCH VỤ 2: Target Web Service (Dịch vụ mục tiêu để AI Agent giám sát & tự phục hồi)

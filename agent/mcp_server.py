@@ -86,6 +86,36 @@ class LinuxDevOpsToolkit:
                     "free_gb": round(free_kb / (1024 ** 2), 2),
                     "percent_used": round((used_kb / total_kb) * 100, 2)
                 }
+            elif os.name == "nt":
+                # Fallback cho Windows dùng Win32 API chuẩn
+                try:
+                    import ctypes
+                    class MEMORYSTATUSEX(ctypes.Structure):
+                        _fields_ = [
+                            ("dwLength", ctypes.c_ulong),
+                            ("dwMemoryLoad", ctypes.c_ulong),
+                            ("ullTotalPhys", ctypes.c_ulonglong),
+                            ("ullAvailPhys", ctypes.c_ulonglong),
+                            ("ullTotalPageFile", ctypes.c_ulonglong),
+                            ("ullAvailPageFile", ctypes.c_ulonglong),
+                            ("ullTotalVirtual", ctypes.c_ulonglong),
+                            ("ullAvailVirtual", ctypes.c_ulonglong),
+                            ("sullAvailExtendedVirtual", ctypes.c_ulonglong),
+                        ]
+                    stat = MEMORYSTATUSEX()
+                    stat.dwLength = ctypes.sizeof(MEMORYSTATUSEX)
+                    if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stat)):
+                        total_gb = round(stat.ullTotalPhys / (1024 ** 3), 2)
+                        free_gb = round(stat.ullAvailPhys / (1024 ** 3), 2)
+                        used_gb = round(total_gb - free_gb, 2)
+                        mem_data = {
+                            "total_gb": total_gb,
+                            "used_gb": used_gb,
+                            "free_gb": free_gb,
+                            "percent_used": float(stat.dwMemoryLoad)
+                        }
+                except Exception:
+                    pass
 
             # 3. Disk (sử dụng thư viện chuẩn shutil có sẵn trong mọi bản Python)
             disk_path = "/" if os.name != "nt" else "C:\\"
@@ -140,6 +170,37 @@ class LinuxDevOpsToolkit:
             "status_text": "unknown",
             "method": "unknown"
         }
+
+        # Cách 0: Kiểm tra container mục tiêu hoặc Docker Daemon qua Docker CLI (khi chạy cùng Docker Compose)
+        if shutil.which("docker"):
+            try:
+                if service_name == "nginx":
+                    proc = subprocess.run(
+                        ["docker", "inspect", "-f", "{{.State.Running}}", "devops-target-web-service"],
+                        capture_output=True,
+                        text=True,
+                        timeout=5,
+                    )
+                    if proc.returncode == 0:
+                        running = proc.stdout.strip().lower() == "true"
+                        result["is_active"] = running
+                        result["status_text"] = "running (docker container)" if running else "stopped (docker container)"
+                        result["method"] = "docker_container"
+                        return result
+                elif service_name == "docker":
+                    proc = subprocess.run(
+                        ["docker", "info", "--format", "{{.ServerVersion}}"],
+                        capture_output=True,
+                        text=True,
+                        timeout=5,
+                    )
+                    if proc.returncode == 0:
+                        result["is_active"] = True
+                        result["status_text"] = f"active (Docker {proc.stdout.strip()})"
+                        result["method"] = "docker_daemon"
+                        return result
+            except Exception as e:
+                logger.warning(f"Lỗi kiểm tra qua Docker CLI cho {service_name}: {e}")
 
         # Cách 1: Sử dụng systemctl nếu có trên hệ thống
         if shutil.which("systemctl"):
@@ -332,6 +393,20 @@ class LinuxDevOpsToolkit:
         
         try:
             if action == "restart_service":
+                if target == "nginx" and shutil.which("docker"):
+                    proc = subprocess.run(
+                        ["docker", "start", "devops-target-web-service"],
+                        capture_output=True,
+                        text=True,
+                        timeout=15,
+                    )
+                    if proc.returncode == 0:
+                        return {
+                            "status": "success",
+                            "output": proc.stdout.strip() or "devops-target-web-service started",
+                            "action": action,
+                            "target": target,
+                        }
                 if shutil.which("systemctl"):
                     proc = subprocess.run(["systemctl", "restart", target], capture_output=True, text=True, timeout=15)
                     return {
