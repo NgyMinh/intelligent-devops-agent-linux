@@ -1,14 +1,7 @@
-# ==============================================================================
-# DỰ ÁN: Intelligent DevOps Services using Linux Tools and Agentic AI
-# PHÂN CÔNG: THÀNH VIÊN 2 - AI Agent & MCP Server Specialist
-# MÔ TẢ: Kiểm thử tự động (Unit Tests) cho bộ công cụ Linux DevOps trong MCP Server
-# ==============================================================================
-
 import unittest
 import sys
 from pathlib import Path
 
-# Thêm thư mục gốc vào sys.path để import các module của dự án
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))

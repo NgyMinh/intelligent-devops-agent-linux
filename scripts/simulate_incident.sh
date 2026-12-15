@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# ==============================================================================
-# DỰ ÁN: Intelligent DevOps Services using Linux Tools and Agentic AI
-# PHÂN CÔNG: PHỤ TRÁCH CHUNG (Hỗ trợ kiểm thử nghiệm thu bài tập lớn)
-# MÔ TẢ: Kịch bản giả lập sự cố hệ thống Linux để kiểm thử năng lực phát hiện & tự phục hồi của AI Agent
-# ==============================================================================
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -36,7 +31,6 @@ case "$1" in
         if command -v stress-ng &> /dev/null; then
             stress-ng --cpu 2 --timeout 30s &
         else
-            # Sử dụng vòng lặp tính toán để ép CPU tăng tải
             python3 -c "
 import time, multiprocessing
 def f():

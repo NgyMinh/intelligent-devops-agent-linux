@@ -39,7 +39,6 @@ async function main() {
     const fileUrl = 'file:///' + HTML_FILE.replace(/\\/g, '/') + '?print-pdf';
     console.log('Target URL:', fileUrl);
 
-    // Khởi động browser với trang trắng ban đầu
     const browser = spawn(BROWSER_PATH, [
         '--headless',
         `--remote-debugging-port=${PORT}`,
@@ -55,7 +54,6 @@ async function main() {
         process.exit(1);
     });
 
-    // Chờ browser khởi động
     let target = null;
     for (let i = 0; i < 20; i++) {
         await sleep(500);
@@ -68,7 +66,6 @@ async function main() {
                 }
             }
         } catch (e) {
-            // Đợi browser sẵn sàng
         }
     }
 
@@ -111,16 +108,13 @@ async function main() {
     await send('Page.enable');
     await send('Runtime.enable');
 
-    // Chặn window.print() tự động ngay từ trước khi nạp trang
     await send('Page.addScriptToEvaluateOnNewDocument', {
         source: 'window.print = function() { console.log("Native window.print() intercepted for CDP export."); };'
     });
 
-    // Điều hướng tới URL presentation
     console.log('Navigating to presentation with ?print-pdf...');
     await send('Page.navigate', { url: fileUrl });
 
-    // Chờ Reveal.js nạp và phân trang
     console.log('Waiting for Reveal.js to render all print-pdf pages...');
     await sleep(4000);
 
@@ -129,7 +123,6 @@ async function main() {
     });
     console.log('DOM elements detected:', evalRes.result?.value);
 
-    // Xuất file PDF chất lượng cao chuẩn 16:9 1920x1080
     console.log('Printing to PDF (1920x1080 16:9)...');
     const pdfRes = await send('Page.printToPDF', {
         landscape: true,

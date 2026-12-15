@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# ==============================================================================
-# DỰ ÁN: Intelligent DevOps Services using Linux Tools and Agentic AI
-# PHÂN CÔNG: PHỤ TRÁCH CHUNG (Thành viên 1 & Thành viên 2)
-# MÔ TẢ: Shell script tự động cài đặt toàn bộ môi trường và công cụ trên Ubuntu Linux
-# ==============================================================================
 
 set -e
 

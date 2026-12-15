@@ -1,9 +1,3 @@
-// ==============================================================================
-// DỰ ÁN: Intelligent DevOps Services using Linux Tools and Agentic AI
-// PHÂN CÔNG: THÀNH VIÊN 1 - DevOps & Hạ tầng
-// MÔ TẢ: Định nghĩa luồng CI/CD Pipeline tự động hóa hoàn chỉnh với Jenkins
-// ==============================================================================
-
 pipeline {
     agent any
 
@@ -21,9 +15,6 @@ pipeline {
     }
 
     stages {
-        // ----------------------------------------------------------------------
-        // GIAI ĐOẠN 1: Kiểm tra môi trường hạ tầng Linux & Workspace
-        // ----------------------------------------------------------------------
         stage('Audit Environment & Tools') {
             steps {
                 echo "=== [GIAI ĐOẠN 1] KIỂM TRA MÔI TRƯỜNG LINUX & CÔNG CỤ HOÀN THIỆN ==="
@@ -36,9 +27,6 @@ pipeline {
             }
         }
 
-        // ----------------------------------------------------------------------
-        // GIAI ĐOẠN 2: Phân tích chất lượng mã nguồn & Linting
-        // ----------------------------------------------------------------------
         stage('Code Quality & Static Analysis') {
             steps {
                 echo "=== [GIAI ĐOẠN 2] KIỂM TRA CHẤT LƯỢNG MÃ NGUỒN VÀ LINTING ==="
@@ -61,9 +49,6 @@ pipeline {
             }
         }
 
-        // ----------------------------------------------------------------------
-        // GIAI ĐOẠN 3: Kiểm thử tự động (Unit Tests cho MCP Server Tools)
-        // ----------------------------------------------------------------------
         stage('Automated Unit Tests') {
             steps {
                 echo "=== [GIAI ĐOẠN 3] THỰC THI KIỂM THỬ TỰ ĐỘNG PYTEST ==="
@@ -75,9 +60,6 @@ pipeline {
             }
         }
 
-        // ----------------------------------------------------------------------
-        // GIAI ĐOẠN 4: Đóng gói Docker Container Image
-        // ----------------------------------------------------------------------
         stage('Build Docker Image') {
             steps {
                 echo "=== [GIAI ĐOẠN 4] ĐÓNG GÓI DOCKER IMAGE CHO AI AGENT ==="
@@ -88,9 +70,6 @@ pipeline {
             }
         }
 
-        // ----------------------------------------------------------------------
-        // GIAI ĐOẠN 5: Quét lỗ hổng bảo mật Container (Security Scanning)
-        // ----------------------------------------------------------------------
         stage('Container Security Scan') {
             steps {
                 echo "=== [GIAI ĐOẠN 5] QUÉT LỖ HỔNG CONTAINER BẰNG TRIVY (NẾU CÓ) ==="
@@ -105,9 +84,6 @@ pipeline {
             }
         }
 
-        // ----------------------------------------------------------------------
-        // GIAI ĐOẠN 6: Triển khai môi trường với Docker Compose (Deploy)
-        // ----------------------------------------------------------------------
         stage('Deploy Infrastructure & Agent') {
             steps {
                 echo "=== [GIAI ĐOẠN 6] TRIỂN KHAI HẠ TẦNG VÀ AGENT TỰ HÀNH ==="
@@ -129,9 +105,6 @@ pipeline {
             }
         }
 
-        // ----------------------------------------------------------------------
-        // GIAI ĐOẠN 7: Kiểm tra tình trạng sức khỏe sau khi Deploy (Smoke Test)
-        // ----------------------------------------------------------------------
         stage('Post-Deploy Healthcheck') {
             steps {
                 echo "=== [GIAI ĐOẠN 7] KIỂM TRA SỨC KHỎE DỊCH VỤ SAU TRIỂN KHAI ==="
@@ -149,9 +122,6 @@ pipeline {
         }
     }
 
-    // --------------------------------------------------------------------------
-    // CÁC HÀNH ĐỘNG SAU KHI PIPELINE KẾT THÚC
-    // --------------------------------------------------------------------------
     post {
         always {
             echo "Dọn dẹp môi trường tạm của pipeline..."

@@ -1,9 +1,3 @@
-# ==============================================================================
-# DỰ ÁN: Intelligent DevOps Services using Linux Tools and Agentic AI
-# PHÂN CÔNG: THÀNH VIÊN 2 - AI Agent & MCP Server Specialist
-# MÔ TẢ: Logic cốt lõi của AI Agent - Phân tích sự cố, lập kế hoạch và tự động khắc phục
-# ==============================================================================
-
 import os
 import sys
 import time
@@ -12,7 +6,6 @@ import logging
 from typing import Dict, Any, List, Optional
 from datetime import datetime
 
-# Import cấu hình và công cụ MCP
 try:
     from agent.config import config
     from agent.mcp_server import LinuxDevOpsToolkit
@@ -20,7 +13,6 @@ except ImportError:
     from config import config
     from mcp_server import LinuxDevOpsToolkit
 
-# Thiết lập logging
 logging.basicConfig(
     level=getattr(logging, config.log_level.upper(), logging.INFO),
     format="%(asctime)s [%(levelname)s] [AI-Agent] %(message)s"
@@ -54,7 +46,6 @@ class LLMReasoningEngine:
             "Trả về kết quả dưới định dạng JSON có cấu trúc."
         )
 
-        # 1. Thử gọi Google Gemini nếu có cấu hình (hỗ trợ cả SDK lẫn REST API chuẩn không cần pip)
         gemini_key = config.gemini_api_key.strip()
         if self.provider == "gemini" and gemini_key and gemini_key != "your_gemini_api_key_here":
             try:
@@ -168,7 +159,6 @@ class LLMReasoningEngine:
             except Exception as e:
                 logger.warning(f"Lỗi khi gọi Gemini API ({e}), chuyển sang Fallback Rule Engine.")
 
-        # 2. Thử gọi OpenAI nếu có cấu hình
         if self.provider == "openai" and config.openai_api_key:
             try:
                 from openai import OpenAI
@@ -187,7 +177,6 @@ class LLMReasoningEngine:
             except Exception as e:
                 logger.warning(f"Lỗi khi gọi OpenAI API ({e}), chuyển sang Fallback Rule Engine.")
 
-        # 3. Fallback: Local DevOps Expert Engine (Hoạt động offline 100%, cực kỳ tin cậy cho bài tập lớn)
         return self._local_expert_reasoning(anomaly_context)
 
     def _local_expert_reasoning(self, anomaly_context: Dict[str, Any]) -> Dict[str, Any]:
@@ -268,7 +257,6 @@ class IntelligentDevOpsAgent:
         metrics = self.toolkit.get_system_metrics()
 
         if metrics.get("status") == "success":
-            # 1. Kiểm tra RAM
             mem_pct = metrics["memory"]["percent_used"]
             if mem_pct >= config.thresholds.memory_percent_critical:
                 issues.append({
@@ -278,7 +266,6 @@ class IntelligentDevOpsAgent:
                     "threshold": f"{config.thresholds.memory_percent_critical}%"
                 })
 
-            # 2. Kiểm tra CPU
             cpu_pct = metrics["cpu"]["percent_used"]
             if cpu_pct >= config.thresholds.cpu_percent_critical:
                 issues.append({
@@ -288,7 +275,6 @@ class IntelligentDevOpsAgent:
                     "threshold": f"{config.thresholds.cpu_percent_critical}%"
                 })
 
-            # 3. Kiểm tra Ổ đĩa
             disk_pct = metrics["disk"]["percent_used"]
             if disk_pct >= config.thresholds.disk_percent_critical:
                 issues.append({
@@ -298,7 +284,6 @@ class IntelligentDevOpsAgent:
                     "threshold": f"{config.thresholds.disk_percent_critical}%"
                 })
 
-        # 4. Kiểm tra các dịch vụ trọng yếu
         for svc in config.critical_services:
             svc_status = self.toolkit.check_service_status(svc)
             if not svc_status.get("is_active"):
@@ -315,7 +300,6 @@ class IntelligentDevOpsAgent:
         """Thực hiện một chu trình chẩn đoán hoàn chỉnh (Observe -> Orient -> Decide -> Act)"""
         logger.info("Bắt đầu chu trình chẩn đoán hệ thống...")
         
-        # 1. Thu thập dữ liệu qua MCP Tools
         metrics = self.toolkit.get_system_metrics()
         anomalies = self.monitor_and_detect_anomalies()
         
@@ -333,14 +317,12 @@ class IntelligentDevOpsAgent:
             "remediation_status": "NONE"
         }
 
-        # Nếu không có sự cố, hệ thống ổn định
         if not anomalies:
             logger.info("Hệ thống hoạt động bình thường, không phát hiện sự cố.")
             return report
 
         logger.warning(f"Phát hiện {len(anomalies)} sự cố! Kích hoạt AI Reasoning...")
 
-        # 2. Thu thập thêm log bổ sung cho các service gặp sự cố
         additional_logs = {}
         for issue in anomalies:
             if issue.get("type") == "SERVICE_DOWN" and "target" in issue:
@@ -355,16 +337,13 @@ class IntelligentDevOpsAgent:
             "service_logs": additional_logs
         }
 
-        # 3. Phân tích nguyên nhân bằng LLM
         ai_result = self.reasoning_engine.analyze_incident(context_for_ai)
         report["ai_analysis"] = ai_result
 
-        # 4. Tự động khắc phục (Self-Healing) nếu được bật trong cấu hình
         if config.auto_remediation_enabled:
             logger.info("Chế độ tự động khắc phục (Auto-Remediation) ĐANG BẬT. Thực hiện xử lý...")
             remediation_results = []
             
-            # Lấy các đề xuất khắc phục
             actions = ai_result.get("recommended_actions", [])
             for act in actions:
                 action_name = act.get("remediation")
@@ -411,12 +390,9 @@ class IntelligentDevOpsAgent:
 if __name__ == "__main__":
     agent = IntelligentDevOpsAgent()
     
-    # Kiểm tra tham số dòng lệnh
     if "--once" in sys.argv:
-        # Chạy 1 lần duy nhất để kiểm tra hoặc phục vụ CI test
         report = agent.run_diagnosis_cycle()
         print("\n=== KẾT QUẢ CHẨN ĐOÁN HỆ THỐNG ===")
         print(json.dumps(report, indent=2, ensure_ascii=False))
     else:
-        # Chạy vòng lặp giám sát liên tục
         agent.start_autonomous_loop()

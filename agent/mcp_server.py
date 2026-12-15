@@ -1,9 +1,3 @@
-# ==============================================================================
-# DỰ ÁN: Intelligent DevOps Services using Linux Tools and Agentic AI
-# PHÂN CÔNG: THÀNH VIÊN 2 - AI Agent & MCP Server Specialist
-# MÔ TẢ: MCP Server cung cấp bộ công cụ Linux DevOps cho AI Agent thông qua giao thức MCP
-# ==============================================================================
-
 import os
 import sys
 import json
@@ -12,19 +6,16 @@ import subprocess
 import shutil
 from typing import Dict, Any, List, Optional
 
-# Thử nạp psutil, nếu chưa có sẽ fallback sang các công cụ gốc của Linux (/proc, shutil, os)
 try:
     import psutil
 except ImportError:
     psutil = None
 
-# Import cấu hình
 try:
     from agent.config import config
 except ImportError:
     from config import config
 
-# Thiết lập logging
 logging.basicConfig(
     level=getattr(logging, config.log_level.upper(), logging.INFO),
     format="%(asctime)s [%(levelname)s] [MCP-Server] %(message)s"
@@ -45,21 +36,18 @@ class LinuxDevOpsToolkit:
         Tương đương với các lệnh: top, free -m, df -h, uptime.
         """
         try:
-            # 1. CPU
             cpu_count = os.cpu_count() or 1
             cpu_percent = 0.0
             if psutil:
                 cpu_percent = psutil.cpu_percent(interval=0.3)
             else:
-                # Fallback đọc từ lệnh top hoặc w trên Linux
                 try:
                     p = subprocess.run(["sh", "-c", "top -bn1 | grep 'Cpu(s)' | awk '{print $2}'"], capture_output=True, text=True, timeout=2)
                     if p.returncode == 0 and p.stdout.strip():
                         cpu_percent = float(p.stdout.strip().replace('%id', '').replace(',', '.'))
                 except Exception:
-                    cpu_percent = 5.0 # Giá trị ước tính mặc định
+                    cpu_percent = 5.0
 
-            # 2. RAM
             mem_data = {"total_gb": 0.0, "used_gb": 0.0, "free_gb": 0.0, "percent_used": 0.0}
             if psutil:
                 mem = psutil.virtual_memory()
@@ -70,7 +58,6 @@ class LinuxDevOpsToolkit:
                     "percent_used": mem.percent
                 }
             elif os.path.exists("/proc/meminfo"):
-                # Fallback trực tiếp từ Linux Kernel /proc/meminfo
                 meminfo = {}
                 with open("/proc/meminfo", "r") as f:
                     for line in f:
@@ -87,7 +74,6 @@ class LinuxDevOpsToolkit:
                     "percent_used": round((used_kb / total_kb) * 100, 2)
                 }
             elif os.name == "nt":
-                # Fallback cho Windows dùng Win32 API chuẩn
                 try:
                     import ctypes
                     class MEMORYSTATUSEX(ctypes.Structure):
@@ -117,7 +103,6 @@ class LinuxDevOpsToolkit:
                 except Exception:
                     pass
 
-            # 3. Disk (sử dụng thư viện chuẩn shutil có sẵn trong mọi bản Python)
             disk_path = "/" if os.name != "nt" else "C:\\"
             disk_usage = shutil.disk_usage(disk_path)
             total_disk_gb = round(disk_usage.total / (1024 ** 3), 2)
@@ -132,7 +117,6 @@ class LinuxDevOpsToolkit:
                 "percent_used": disk_pct
             }
 
-            # 4. Load Average (trên Linux)
             load_avg = [0.0, 0.0, 0.0]
             if hasattr(os, "getloadavg"):
                 try:
@@ -140,7 +124,6 @@ class LinuxDevOpsToolkit:
                 except OSError:
                     pass
 
-            # 5. Boot timestamp
             boot_time = psutil.boot_time() if psutil else 0
 
             return {
@@ -171,7 +154,6 @@ class LinuxDevOpsToolkit:
             "method": "unknown"
         }
 
-        # Cách 0: Kiểm tra container mục tiêu hoặc Docker Daemon qua Docker CLI (khi chạy cùng Docker Compose)
         if shutil.which("docker"):
             try:
                 if service_name == "nginx":
@@ -202,7 +184,6 @@ class LinuxDevOpsToolkit:
             except Exception as e:
                 logger.warning(f"Lỗi kiểm tra qua Docker CLI cho {service_name}: {e}")
 
-        # Cách 1: Sử dụng systemctl nếu có trên hệ thống
         if shutil.which("systemctl"):
             try:
                 proc = subprocess.run(
@@ -219,7 +200,6 @@ class LinuxDevOpsToolkit:
             except Exception as e:
                 logger.warning(f"Lỗi kiểm tra qua systemctl cho {service_name}: {e}")
 
-        # Cách 2: Fallback kiểm tra trong process table bằng psutil hoặc ps command
         try:
             active_procs = []
             if psutil:
@@ -256,7 +236,6 @@ class LinuxDevOpsToolkit:
         """
         Đọc log hệ thống gần nhất qua journalctl hoặc các file trong /var/log/
         """
-        # Thử với journalctl trước
         if shutil.which("journalctl") and service_name:
             try:
                 cmd = ["journalctl", "-u", service_name, "-n", str(lines), "--no-pager"]
@@ -270,7 +249,6 @@ class LinuxDevOpsToolkit:
             except Exception as e:
                 logger.warning(f"Lỗi khi đọc journalctl: {e}")
 
-        # Thử đọc trực tiếp file log thông dụng trong /var/log/
         potential_files = [
             f"/var/log/{service_name}.log",
             f"/var/log/{service_name}/{service_name}.log",
@@ -291,7 +269,6 @@ class LinuxDevOpsToolkit:
                 except Exception as e:
                     logger.warning(f"Không thể đọc file {log_path}: {e}")
 
-        # Mẫu log giả lập cho testing nếu không tìm thấy log thực tế
         return {
             "status": "warning",
             "source": "fallback_mock",
@@ -326,7 +303,6 @@ class LinuxDevOpsToolkit:
             sorted_procs = sorted(processes, key=lambda x: x[key], reverse=True)
             return sorted_procs[:count]
         elif shutil.which("ps"):
-            # Fallback Linux command ps aux
             try:
                 sort_arg = "--sort=-%mem" if sort_by == "memory" else "--sort=-%cpu"
                 cmd = ["ps", "aux", sort_arg]
@@ -382,7 +358,6 @@ class LinuxDevOpsToolkit:
         """
         Thực thi hành động khắc phục sự cố có kiểm duyệt Whitelist để đảm bảo an toàn hệ thống.
         """
-        # Kiểm tra tính hợp lệ qua whitelist cấu hình
         if action not in config.allowed_remediation_actions:
             return {
                 "status": "rejected",
@@ -429,7 +404,6 @@ class LinuxDevOpsToolkit:
                     }
 
             elif action == "clean_tmp_files":
-                # Dọn dẹp an toàn các file tạm /tmp cũ
                 cmd = ["find", "/tmp", "-type", "f", "-atime", "+3", "-delete"]
                 proc = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
                 return {"status": "success", "message": "Đã dọn dẹp các tệp tin tạm cũ trong /tmp."}
@@ -439,10 +413,6 @@ class LinuxDevOpsToolkit:
             logger.error(f"Lỗi khi thực thi remediation {action} trên {target}: {e}")
             return {"status": "error", "message": str(e)}
 
-
-# ==============================================================================
-# KHỞI TẠO MCP SERVER (FastMCP & Standard JSON-RPC stdio)
-# ==============================================================================
 
 def create_mcp_server():
     """

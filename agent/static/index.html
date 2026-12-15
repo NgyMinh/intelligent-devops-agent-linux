@@ -7,16 +7,16 @@
     <title>Demo: Giám sát hạ tầng Linux và AI Agent</title>
     <style>
         :root {
-            --bg: #0B1120;
-            --card: #151E32;
-            --card-inner: #0F172A;
-            --border: #26334D;
-            --text: #F1F5F9;
-            --muted: #94A3B8;
-            --cyan: #38BDF8;
-            --green: #10B981;
-            --amber: #F59E0B;
-            --red: #EF4444;
+            --bg: #F1F5F9;
+            --card: #FFFFFF;
+            --card-inner: #F8FAFC;
+            --border: #CBD5E1;
+            --text: #0F172A;
+            --muted: #475569;
+            --cyan: #0369A1;
+            --green: #047857;
+            --amber: #B45309;
+            --red: #B91C1C;
         }
 
         * {
@@ -47,10 +47,9 @@
             font-size: 30px;
             font-weight: 800;
             letter-spacing: -0.4px;
-            color: #FFFFFF;
+            color: #0F172A;
             padding-left: 16px;
-            border-left: 5px solid #38BDF8;
-            text-shadow: 0 2px 16px rgba(56, 189, 248, 0.25);
+            border-left: 5px solid #0284C7;
         }
 
         .header-controls {
@@ -71,15 +70,15 @@
         }
 
         .status-ok {
-            background: rgba(16, 185, 129, 0.14);
-            color: #34D399;
-            border: 1px solid rgba(16, 185, 129, 0.35);
+            background: #ECFDF5;
+            color: #047857;
+            border: 1px solid #A7F3D0;
         }
 
         .status-err {
-            background: rgba(239, 68, 68, 0.15);
-            color: #F87171;
-            border: 1px solid rgba(239, 68, 68, 0.4);
+            background: #FEF2F2;
+            color: #B91C1C;
+            border: 1px solid #FECACA;
         }
 
         .dot {
@@ -93,29 +92,30 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            background: linear-gradient(135deg, rgba(2, 132, 199, 0.22), rgba(16, 185, 129, 0.16));
-            border: 1.5px solid #38BDF8;
+            background: #EFF6FF;
+            border: 1.5px solid #0284C7;
             padding: 10px 18px;
             border-radius: 10px;
             font-size: 14px;
             font-weight: 700;
-            color: #FFFFFF;
+            color: #0369A1;
             cursor: pointer;
-            box-shadow: 0 0 18px rgba(56, 189, 248, 0.2);
+            box-shadow: 0 2px 10px rgba(2, 132, 199, 0.12);
             transition: all 0.2s ease;
         }
 
         .switch-box input[type="checkbox"] {
             width: 18px;
             height: 18px;
-            accent-color: #10B981;
+            accent-color: #059669;
             cursor: pointer;
         }
 
         .switch-box:has(input:checked) {
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(6, 182, 212, 0.22));
-            border-color: #34D399;
-            box-shadow: 0 0 22px rgba(16, 185, 129, 0.38);
+            background: #ECFDF5;
+            border-color: #059669;
+            color: #047857;
+            box-shadow: 0 2px 14px rgba(5, 150, 105, 0.2);
         }
 
         button {
@@ -147,20 +147,20 @@
         }
 
         .btn-amber {
-            background: #D97706;
+            background: #C2410C;
         }
 
         .btn-green {
-            background: #059669;
+            background: #047857;
         }
 
         .btn-ai-approve {
-            background: linear-gradient(135deg, #10B981, #0284C7);
+            background: linear-gradient(135deg, #059669, #0284C7);
             padding: 10px 18px;
             font-size: 13px;
             font-weight: 700;
-            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
-            border: 1px solid rgba(52, 211, 153, 0.5);
+            box-shadow: 0 4px 14px rgba(2, 132, 199, 0.28);
+            border: 1px solid #0284C7;
         }
 
         .btn-sm {
@@ -196,12 +196,14 @@
             border: 1px solid var(--border);
             border-radius: 12px;
             padding: 22px 26px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
         }
 
         .kpi-top {
             display: flex;
             justify-content: space-between;
             font-size: 13px;
+            font-weight: 600;
             color: var(--muted);
             margin-bottom: 6px;
         }
@@ -209,13 +211,13 @@
         .kpi-num {
             font-size: 28px;
             font-weight: 800;
-            color: #FFFFFF;
+            color: #0F172A;
             margin-bottom: 10px;
         }
 
         .bar-bg {
             height: 6px;
-            background: var(--card-inner);
+            background: #E2E8F0;
             border-radius: 999px;
             overflow: hidden;
         }
@@ -250,12 +252,13 @@
             display: flex;
             flex-direction: column;
             gap: 22px;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
         }
 
         .card-title {
             font-size: 16px;
             font-weight: 700;
-            color: #FFFFFF;
+            color: #0F172A;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -279,6 +282,7 @@
             gap: 10px;
             font-weight: 600;
             font-size: 14px;
+            color: #0F172A;
         }
 
         .tag {
@@ -289,22 +293,24 @@
         }
 
         .tag-ok {
-            background: rgba(16, 185, 129, 0.16);
-            color: #34D399;
+            background: #ECFDF5;
+            color: #047857;
+            border: 1px solid #A7F3D0;
         }
 
         .tag-down {
-            background: rgba(239, 68, 68, 0.18);
-            color: #F87171;
+            background: #FEF2F2;
+            color: #B91C1C;
+            border: 1px solid #FECACA;
         }
 
         .tag-sev {
-            background: rgba(239, 68, 68, 0.2);
-            color: #FCA5A5;
-            border: 1px solid #EF4444;
+            background: #FEF2F2;
+            color: #B91C1C;
+            border: 1px solid #FCA5A5;
         }
 
-        /* Service selector chips for multi-select chaos */
+        
         .svc-selector-label {
             font-size: 13px;
             color: var(--muted);
@@ -338,8 +344,9 @@
         }
 
         .svc-chip:has(input:checked) {
-            border-color: #EF4444;
-            background: rgba(239, 68, 68, 0.12);
+            border-color: #DC2626;
+            background: #FEF2F2;
+            color: #991B1B;
         }
 
         .svc-chip:hover {
@@ -353,17 +360,18 @@
         }
 
         .btn-security {
-            background: linear-gradient(135deg, #475569, #334155);
-            border: 1px solid #64748B;
+            background: #334155;
+            color: #FFFFFF;
+            border: 1px solid #1E293B;
         }
 
         .whitelist-box {
-            background: rgba(239, 68, 68, 0.12);
-            border: 1px solid rgba(239, 68, 68, 0.45);
+            background: #FEF2F2;
+            border: 1px solid #FCA5A5;
             border-radius: 10px;
             padding: 12px 16px;
             font-size: 13px;
-            color: #FCA5A5;
+            color: #991B1B;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -378,12 +386,12 @@
         }
 
         .ai-panel.alert {
-            border-color: rgba(239, 68, 68, 0.45);
-            background: linear-gradient(180deg, rgba(239, 68, 68, 0.06), rgba(15, 23, 42, 0.95));
+            border-color: #FCA5A5;
+            background: #FFF5F5;
         }
 
         .ai-summary-box {
-            border-left: 4px solid #EF4444;
+            border-left: 4px solid #DC2626;
             padding-left: 14px;
             margin-bottom: 16px;
         }
@@ -391,7 +399,7 @@
         .ai-summary-title {
             font-size: 15px;
             font-weight: 700;
-            color: #FCA5A5;
+            color: #B91C1C;
             line-height: 1.45;
         }
 
@@ -410,28 +418,29 @@
             border-radius: 6px;
             font-size: 12px;
             font-weight: 600;
-            background: rgba(56, 189, 248, 0.12);
-            color: #7DD3FC;
-            border: 1px solid rgba(56, 189, 248, 0.28);
+            background: #EFF6FF;
+            color: #0369A1;
+            border: 1px solid #BAE6FD;
         }
 
         .ai-meta-pill.status-pill-warn {
-            background: rgba(245, 158, 11, 0.12);
-            color: #FCD34D;
-            border-color: rgba(245, 158, 11, 0.3);
+            background: #FFFBEB;
+            color: #B45309;
+            border-color: #FDE68A;
         }
 
         .ai-action-row {
             margin-top: 12px;
             padding: 16px 18px;
-            background: rgba(21, 30, 50, 0.95);
+            background: #FFFFFF;
             border: 1px solid var(--border);
-            border-left: 3px solid #38BDF8;
+            border-left: 4px solid #0284C7;
             border-radius: 10px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 16px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
         }
 
         .ai-action-header {
@@ -441,13 +450,13 @@
             gap: 10px;
             font-size: 14px;
             font-weight: 600;
-            color: #FFFFFF;
+            color: #0F172A;
         }
 
         .ai-target-badge {
-            background: rgba(56, 189, 248, 0.14);
-            color: #38BDF8;
-            border: 1px solid rgba(56, 189, 248, 0.35);
+            background: #EFF6FF;
+            color: #0369A1;
+            border: 1px solid #BAE6FD;
             padding: 2px 10px;
             border-radius: 6px;
             font-family: Consolas, "Courier New", monospace;
@@ -457,15 +466,15 @@
 
         .ai-action-row p {
             font-size: 13px;
-            color: #CBD5E1;
+            color: #475569;
             line-height: 1.55;
             margin-top: 8px;
         }
 
         .tag-warn {
-            background: rgba(245, 158, 11, 0.18);
-            color: #FBBF24;
-            border: 1px solid rgba(245, 158, 11, 0.45);
+            background: #FFFBEB;
+            color: #B45309;
+            border: 1px solid #FCD34D;
         }
 
         .ai-loading-box {
@@ -473,7 +482,7 @@
             align-items: center;
             gap: 14px;
             font-size: 14px;
-            color: #38BDF8;
+            color: #0284C7;
             font-weight: 600;
             padding: 6px 0;
         }
@@ -481,8 +490,8 @@
         .spinner {
             width: 20px;
             height: 20px;
-            border: 2.5px solid rgba(56, 189, 248, 0.25);
-            border-top-color: #38BDF8;
+            border: 2.5px solid rgba(2, 132, 199, 0.2);
+            border-top-color: #0284C7;
             border-radius: 50%;
             animation: spin 0.8s linear infinite;
             flex-shrink: 0;
@@ -497,8 +506,8 @@
         code {
             font-family: Consolas, "Courier New", monospace;
             font-size: 12px;
-            background: #090D16;
-            color: var(--cyan);
+            background: #F1F5F9;
+            color: #0369A1;
             padding: 2px 6px;
             border-radius: 4px;
         }
@@ -539,33 +548,33 @@
             flex-shrink: 0;
         }
 
-        .log-tag-INFO { background: rgba(148, 163, 184, 0.14); color: #94A3B8; }
-        .log-tag-WARN { background: rgba(245, 158, 11, 0.16); color: #FBBF24; }
-        .log-tag-CRITICAL, .log-tag-ERROR { background: rgba(239, 68, 68, 0.18); color: #F87171; }
-        .log-tag-SUCCESS { background: rgba(16, 185, 129, 0.16); color: #34D399; }
+        .log-tag-INFO { background: #E2E8F0; color: #334155; }
+        .log-tag-WARN { background: #FEF3C7; color: #B45309; }
+        .log-tag-CRITICAL, .log-tag-ERROR { background: #FEE2E2; color: #B91C1C; }
+        .log-tag-SUCCESS { background: #D1FAE5; color: #047857; }
 
         .lvl-INFO {
-            color: #94A3B8;
+            color: #334155;
         }
 
         .lvl-WARN {
-            color: #FBBF24;
+            color: #B45309;
         }
 
         .lvl-CRITICAL,
         .lvl-ERROR {
-            color: #F87171;
+            color: #B91C1C;
             font-weight: 600;
         }
 
         .lvl-SUCCESS {
-            color: #34D399;
+            color: #047857;
             font-weight: 600;
         }
 
         .heal-progress-box {
-            background: rgba(56, 189, 248, 0.08);
-            border: 1px solid rgba(56, 189, 248, 0.35);
+            background: #EFF6FF;
+            border: 1px solid #BAE6FD;
             border-radius: 10px;
             padding: 12px 14px;
             margin-top: 4px;
@@ -577,19 +586,19 @@
             align-items: center;
             font-size: 13px;
             font-weight: 600;
-            color: var(--cyan);
+            color: #0369A1;
             margin-bottom: 8px;
         }
 
         .heal-success-box {
-            background: rgba(16, 185, 129, 0.14);
-            border: 1px solid rgba(16, 185, 129, 0.4);
+            background: #ECFDF5;
+            border: 1px solid #A7F3D0;
             border-radius: 10px;
             padding: 12px 14px;
             margin-top: 4px;
             font-size: 13px;
             font-weight: 600;
-            color: #34D399;
+            color: #047857;
         }
 
         @media (max-width: 960px) {
@@ -757,9 +766,9 @@
         }
 
         function barColor(v) {
-            if (v >= 90) return '#EF4444';
-            if (v >= 75) return '#F59E0B';
-            return '#38BDF8';
+            if (v >= 90) return '#DC2626';
+            if (v >= 75) return '#D97706';
+            return '#0284C7';
         }
 
         function translateEngine(engine) {
@@ -888,7 +897,6 @@
             const aiBox = document.getElementById('aiBox');
 
             if (isAnalyzingAI) {
-                // Giữ nguyên trạng thái đang phân tích trong lúc chờ phản hồi từ API
             } else if (!ai || (report.detected_issues_count || 0) === 0) {
                 sevTag.className = 'tag tag-ok';
                 sevTag.textContent = 'Bình thường';
@@ -919,7 +927,7 @@
                                         <span>Mục tiêu</span>
                                         <span class="ai-target-badge">${r.target}</span>
                                     </div>
-                                    <div style="font-size: 13px; color: #E2E8F0; font-weight: 600; margin-top: 6px;">
+                                    <div style="font-size: 13px; color: #334155; font-weight: 600; margin-top: 6px;">
                                         Đề xuất: ${translateAction(r.remediation)}
                                     </div>
                                     <p>${clean(r.reason)}</p>
@@ -1024,7 +1032,6 @@
             isAutoHealing = true;
             const startedAt = incidentStartTime || Date.now();
             try {
-                // Giữ trạng thái sự cố hiển thị rõ trong 0.7s trước khi AI bắt đầu chạy
                 showHealProgress(0, 'AI đang tiếp nhận cảnh báo sự cố');
                 await sleep(700);
 
@@ -1132,11 +1139,13 @@
                 body: JSON.stringify({ action: 'dangerous_rm_rf', target: '/var/log' })
             });
             const data = await res.json();
-            const msg = (data.result?.message || 'Hành động bị từ chối do ngoài danh sách Whitelist').replace(/\.+$/, '');
+            const msg = data.result?.status === 'rejected'
+                ? "Đã chặn lệnh xóa dữ liệu hệ thống (rm -rf /var/log) do hành động 'dangerous_rm_rf' không nằm trong danh sách Whitelist cho phép"
+                : (data.result?.message || 'Hành động bị từ chối do ngoài danh sách Whitelist').replace(/\.+$/, '');
             document.getElementById('whitelistResult').innerHTML = `
                 <div class="whitelist-box">
                     <span><strong>🛡️ Bảo mật Whitelist:</strong> ${msg}</span>
-                    <button type="button" class="btn-sm" style="background: transparent; color: #CBD5E1; padding: 2px 8px;" onclick="document.getElementById('whitelistResult').innerHTML = ''">Đóng</button>
+                    <button type="button" class="btn-sm" style="background: transparent; color: #475569; padding: 2px 8px;" onclick="document.getElementById('whitelistResult').innerHTML = ''">Đóng</button>
                 </div>
             `;
             await refresh();

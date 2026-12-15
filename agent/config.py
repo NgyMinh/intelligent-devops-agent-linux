@@ -1,14 +1,7 @@
-# ==============================================================================
-# DỰ ÁN: Intelligent DevOps Services using Linux Tools and Agentic AI
-# PHÂN CÔNG: THÀNH VIÊN 2 - AI Agent & MCP Server Specialist
-# MÔ TẢ: Module quản lý cấu hình tập trung cho toàn bộ Agentic AI & MCP Server
-# ==============================================================================
-
 import os
 from pathlib import Path
 from dataclasses import dataclass, field
 
-# Thử nạp pydantic và dotenv nếu có
 try:
     from pydantic import BaseModel, Field
     HAS_PYDANTIC = True
@@ -22,7 +15,6 @@ try:
     from dotenv import load_dotenv
     load_dotenv(ENV_FILE)
 except ImportError:
-    # Fallback nạp file .env bằng thư viện chuẩn Python nếu chưa cài python-dotenv
     if ENV_FILE.exists():
         for raw_line in ENV_FILE.read_text(encoding="utf-8", errors="ignore").splitlines():
             line = raw_line.strip()
@@ -47,17 +39,14 @@ if HAS_PYDANTIC:
         app_env: str = os.getenv("APP_ENV", "development")
         log_level: str = os.getenv("LOG_LEVEL", "INFO")
         
-        # LLM Settings
         llm_provider: str = os.getenv("LLM_PROVIDER", "mock")
         gemini_api_key: str = os.getenv("GEMINI_API_KEY", "")
         openai_api_key: str = os.getenv("OPENAI_API_KEY", "")
         model_name: str = os.getenv("MODEL_NAME", "gemini-3.8-flash")
         
-        # Monitoring Loop Settings
         check_interval_seconds: int = int(os.getenv("CHECK_INTERVAL_SECONDS", "30"))
         auto_remediation_enabled: bool = os.getenv("AUTO_REMEDIATION", "false").lower() == "true"
         
-        # Ngưỡng hệ thống
         thresholds: SystemThresholds = SystemThresholds()
         
         critical_services: list[str] = ["nginx", "docker", "ssh", "systemd-journald"]
@@ -101,5 +90,4 @@ else:
         ])
 
 
-# Khởi tạo singleton cấu hình
 config = AgentConfig()

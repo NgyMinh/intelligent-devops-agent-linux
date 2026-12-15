@@ -1,9 +1,3 @@
-# ==============================================================================
-# DỰ ÁN: Intelligent DevOps Services using Linux Tools and Agentic AI
-# PHÂN CÔNG: THÀNH VIÊN 2 - AI Agent & MCP Server Specialist
-# MÔ TẢ: FastAPI Web Backend & API phục vụ Dashboard giám sát và điều khiển trực quan
-# ==============================================================================
-
 import os
 import sys
 import json
@@ -64,31 +58,32 @@ class LocalTargetWebService:
             display: flex;
             align-items: center;
             justify-content: center;
-            background: #0B1120;
-            color: #F8FAFC;
+            background: #F8FAFC;
+            color: #0F172A;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }}
         .box {{
-            background: #151E32;
-            border: 1px solid #10B981;
+            background: #FFFFFF;
+            border: 1px solid #A7F3D0;
             border-radius: 14px;
             padding: 36px 44px;
             max-width: 560px;
             text-align: center;
-            box-shadow: 0 12px 32px rgba(16, 185, 129, 0.15);
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
         }}
         .pill {{
             display: inline-block;
-            background: rgba(16, 185, 129, 0.16);
-            color: #34D399;
+            background: #ECFDF5;
+            color: #047857;
+            border: 1px solid #A7F3D0;
             padding: 6px 14px;
             border-radius: 999px;
             font-size: 13px;
             font-weight: 700;
             margin-bottom: 16px;
         }}
-        h1 {{ font-size: 24px; margin: 0 0 12px 0; }}
-        p {{ color: #94A3B8; font-size: 15px; line-height: 1.6; margin: 0; }}
+        h1 {{ font-size: 24px; margin: 0 0 12px 0; color: #0F172A; }}
+        p {{ color: #64748B; font-size: 15px; line-height: 1.6; margin: 0; }}
     </style>
 </head>
 <body>
@@ -474,10 +469,6 @@ class DashboardState:
 
 state = DashboardState()
 
-
-# ==============================================================================
-# KHỞI TẠO FASTAPI APP (ƯU TIÊN) HOẶC FALLBACK HTTP SERVER
-# ==============================================================================
 
 def create_fastapi_app():
     from fastapi import FastAPI

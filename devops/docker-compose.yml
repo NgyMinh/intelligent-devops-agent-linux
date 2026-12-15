@@ -1,9 +1,3 @@
-# ==============================================================================
-# DỰ ÁN: Intelligent DevOps Services using Linux Tools and Agentic AI
-# PHÂN CÔNG: THÀNH VIÊN 1 - DevOps & Hạ tầng
-# MÔ TẢ: Orchestration dàn dựng môi trường Container cho Agent và Target Service
-# ==============================================================================
-
 version: '3.8'
 
 networks:
@@ -16,9 +10,6 @@ volumes:
     driver: local
 
 services:
-  # ----------------------------------------------------------------------------
-  # DỊCH VỤ 1: Intelligent DevOps Agent & MCP Server
-  # ----------------------------------------------------------------------------
   devops-agent:
     build:
       context: ..
@@ -39,7 +30,6 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      # Mount Docker socket với quyền đọc/ghi để Agent giám sát và khôi phục container mục tiêu thật
       - /var/run/docker.sock:/var/run/docker.sock
       - agent_logs:/app/logs
     depends_on:
@@ -47,9 +37,6 @@ services:
         condition: service_healthy
     command: ["python3", "-m", "agent.web_api"]
 
-  # ----------------------------------------------------------------------------
-  # DỊCH VỤ 2: Target Web Service (Dịch vụ mục tiêu để AI Agent giám sát & tự phục hồi)
-  # ----------------------------------------------------------------------------
   target-service:
     image: nginx:alpine
     container_name: devops-target-web-service
@@ -65,10 +52,6 @@ services:
       retries: 3
       start_period: 5s
 
-  # ----------------------------------------------------------------------------
-  # DỊCH VỤ 3 (TÙY CHỌN): Jenkins Server phục vụ thực thi CI/CD Pipeline
-  # Bật lên khi nhóm muốn chạy Jenkins độc lập bằng lệnh: docker compose --profile cicd up -d
-  # ----------------------------------------------------------------------------
   jenkins:
     profiles: ["cicd"]
     image: jenkins/jenkins:lts-jdk17
